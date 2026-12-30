@@ -1,26 +1,19 @@
 (function () {
   const data = window.FAMILY_DATA;
-  const cascadeWrap = document.getElementById("tree-cascade-wrap");
-  const cascadeContainer = document.getElementById("tree-cascade");
-  const diagramWrap = document.getElementById("tree-diagram-wrap");
-  const treeStage = document.getElementById("tree-stage");
-  const treeCanvas = document.getElementById("tree-canvas");
-  const treeLines = document.getElementById("tree-lines");
-  const treeNodes = document.getElementById("tree-nodes");
+
+  const emblemView = document.getElementById("tree-emblem-view");
+  const explorerView = document.getElementById("tree-explorer-view");
+  const detailPanel = document.getElementById("tree-detail-panel");
+  const visualWrap = document.getElementById("tree-visual-wrap");
+  const directoryWrap = document.getElementById("tree-directory-wrap");
   const treeContainer = document.getElementById("tree-generations");
 
-  const viewCascadeBtn = document.getElementById("view-cascade-btn");
-  const viewDiagramBtn = document.getElementById("view-diagram-btn");
+  const viewTreeBtn = document.getElementById("view-tree-btn");
   const viewCardsBtn = document.getElementById("view-cards-btn");
-  const expandAllBtn = document.getElementById("cascade-expand-all");
-  const collapseSibsBtn = document.getElementById("cascade-collapse-sibs");
-
-  const zoomInBtn = document.getElementById("zoom-in");
-  const zoomOutBtn = document.getElementById("zoom-out");
-  const zoomResetBtn = document.getElementById("zoom-reset");
   const searchInput = document.getElementById("tree-search");
   const branchButtons = document.querySelectorAll(".chip[data-branch]");
   const toggleSiblings = document.getElementById("toggle-siblings");
+
   const storyGrid = document.getElementById("story-grid");
   const timelineList = document.getElementById("timeline-list");
   const researchCards = document.getElementById("research-cards");
@@ -30,22 +23,13 @@
   const modalClose = document.getElementById("modal-close");
 
   if (!data) {
-    if (cascadeContainer) {
-      cascadeContainer.innerHTML = `<p class="section-desc">Erro ao carregar <code>family-data.js</code>.</p>`;
+    if (emblemView) {
+      emblemView.innerHTML = `<p class="section-desc">Erro ao carregar <code>family-data.js</code>.</p>`;
     }
     return;
   }
 
-  let activeBranch = "all";
-  let searchQuery = "";
-  let zoomScale = 1;
-  let highlightedPersonId = null;
-  const collapsedAncestors = new Set();
-  const openSiblingsFor = new Set(["cicero"]);
-  let mapInstance = null;
-  const markersById = {};
-
-  // Direct pedigree edges for ascending tree (child -> parents)
+  // Direct ascending lineage graph (person -> documented parents)
   const PEDIGREE_EDGES = {
     evandro: ["socorro"],
     socorro: ["cicero", "maria-carmo"],
@@ -58,26 +42,15 @@
     "maria-josefa": ["pedro-flor", "maria-francisca-conc"]
   };
 
-  // Horizontal direct-line coordinates (without tangled sibling crossovers)
-  const TREE_LAYOUT = [
-    { id: "evandro", col: 0, y: 310 },
-    { id: "socorro", col: 1, y: 310 },
-    { id: "cicero", col: 2, y: 175 },
-    { id: "maria-carmo", col: 2, y: 475 },
-    { id: "manoel-augusto", col: 3, y: 95 },
-    { id: "alexandrina", col: 3, y: 265 },
-    { id: "joao-caetano", col: 3, y: 440 },
-    { id: "josefa-muniz", col: 3, y: 560 },
-    { id: "augusto-ferreira", col: 4, y: 30 },
-    { id: "francisca-espirito-santo", col: 4, y: 145 },
-    { id: "joaquim-leocadio", col: 4, y: 255 },
-    { id: "josefa-leocadio", col: 4, y: 365 },
-    { id: "maria-josefa", col: 4, y: 475 },
-    { id: "jose-calorindo", col: 5, y: 90 },
-    { id: "honoria-souza", col: 5, y: 200 },
-    { id: "pedro-flor", col: 5, y: 420 },
-    { id: "maria-francisca-conc", col: 5, y: 530 }
-  ];
+  let activeBranch = "all";
+  let searchQuery = "";
+  let treeStarted = false;
+  // Trail stack from Evandro up to the current trunk node in focus
+  let lineagePath = ["evandro"];
+  let selectedPersonId = "evandro";
+  let detailCollateralsOpen = false;
+  let mapInstance = null;
+  const markersById = {};
 
   function escapeHtml(str) {
     return String(str || "")
@@ -91,43 +64,19 @@
     return data.people.find((p) => p.id === id);
   }
 
-  function matchesFilter(p, q, showSiblings) {
-    if (!showSiblings && p.isSibling) return false;
-    if (activeBranch !== "all" && p.branch !== activeBranch && p.branch !== "nucleo") {
-      return false;
+  function shortDateLabel(datesStr) {
+    if (!datesStr) return "";
+    if (datesStr.includes("Pessoa viva") || datesStr.includes("viva")) return "Pessoa viva";
+    const m = datesStr.match(/c\.\s*\d{4}|\d{2}\/\d{2}\/\d{4}|\d{4}/g);
+    if (m && m.length >= 2) return `${m[0]} – ${m[m.length - 1]}`;
+    if (m && m.length === 1) {
+      if (datesStr.toLowerCase().includes("falec")) return `† ${m[0]}`;
+      return m[0];
     }
-    if (q) {
-      const hay = `${p.name} ${p.places} ${p.occupation} ${p.role} ${p.fsId}`.toLowerCase();
-      if (!hay.includes(q)) return false;
-    }
-    return true;
-  }
-
-  function isHiddenByCollapse(personId) {
-    for (const [childId, parentIds] of Object.entries(PEDIGREE_EDGES)) {
-      if (parentIds.includes(personId)) {
-        if (collapsedAncestors.has(childId) || isHiddenByCollapse(childId)) return true;
-      }
-    }
-    return false;
-  }
-
-  function getAncestorChain(personId, acc = new Set()) {
-    acc.add(personId);
-    (PEDIGREE_EDGES[personId] || []).forEach((pid) => getAncestorChain(pid, acc));
-    return acc;
-  }
-
-  function getDescendantChain(personId, acc = new Set()) {
-    acc.add(personId);
-    for (const [childId, parentIds] of Object.entries(PEDIGREE_EDGES)) {
-      if (parentIds.includes(personId)) getDescendantChain(childId, acc);
-    }
-    return acc;
+    return datesStr.length > 26 ? datesStr.slice(0, 24) + "…" : datesStr;
   }
 
   function getCollateralsFor(personId) {
-    // Include siblings/collateral nodes attached to this anchor person
     if (personId === "cicero") {
       return ["josefa-irma", "maria-irma", "regina-irma"].map(findPerson).filter(Boolean);
     }
@@ -150,7 +99,6 @@
         "joao-leocadio",
         "genuina",
         "adalgisa",
-        "felismina",
         "francisca-felisbina",
         "rozenda",
         "jose-leocadio",
@@ -160,305 +108,574 @@
         .map(findPerson)
         .filter(Boolean);
     }
+    if (personId === "joaquim-leocadio") {
+      return [
+        "felismina",
+        "francisca-felisbina",
+        "rozenda",
+        "jose-leocadio",
+        "quiteria",
+        "francisco-leocadio",
+        "joao-leocadio",
+        "genuina",
+        "adalgisa"
+      ]
+        .map(findPerson)
+        .filter(Boolean);
+    }
+    if (personId === "francisca-espirito-santo") {
+      return [
+        "maria-francisca-ferreira",
+        "jose-augusto",
+        "joana-espirito-santo",
+        "joao-augusto",
+        "antonio-augusto",
+        "levino-augusto"
+      ]
+        .map(findPerson)
+        .filter(Boolean);
+    }
+    if (personId === "levino-augusto") {
+      return ["margarida-pereira", "dulcelene"].map(findPerson).filter(Boolean);
+    }
     return [];
   }
 
+  function collateralButtonLabel(personId, count) {
+    if (personId === "manoel-augusto") return `Ver ${count - 2} irmãos + cunhada e sobrinha`;
+    if (personId === "alexandrina") return `Ver ${count} irmãos e meios-irmãos`;
+    if (personId === "joaquim-leocadio") return `Ver 1ª união (Felismina) e ${count - 1} filhos`;
+    if (personId === "francisca-espirito-santo") return `Ver ${count} outros filhos documentados`;
+    if (personId === "levino-augusto") return `Ver esposa e filha (Dulcelene)`;
+    return `Ver ${count} irmãs deste ramo`;
+  }
+
+  function buildPathTo(targetId) {
+    // BFS from evandro along PEDIGREE_EDGES so any person opens inside the tree
+    const queue = [["evandro"]];
+    const seen = new Set(["evandro"]);
+    while (queue.length) {
+      const path = queue.shift();
+      const last = path[path.length - 1];
+      if (last === targetId) return path;
+      for (const next of PEDIGREE_EDGES[last] || []) {
+        if (!seen.has(next)) {
+          seen.add(next);
+          queue.push([...path, next]);
+        }
+      }
+    }
+    return ["evandro"];
+  }
+
   // =========================================================
-  // MODO 1: ÁRVORE MOBILE-FIRST EM CASCATA CONECTADA
+  // MODO 1A: SÍMBOLO DA ÁRVORE (ESTADO INICIAL)
   // =========================================================
-  function renderCascadeNode(personId, q, showSiblings) {
-    const p = findPerson(personId);
-    if (!p) return "";
+  function renderTreeEmblem() {
+    emblemView.hidden = treeStarted;
+    explorerView.hidden = !treeStarted;
+    detailPanel.hidden = !treeStarted;
+    if (treeStarted) return;
 
-    const parents = PEDIGREE_EDGES[personId] || [];
-    const collaterals = showSiblings ? getCollateralsFor(personId) : [];
-    const hasParents = parents.length > 0;
-    const parentsOpen = hasParents && !collapsedAncestors.has(personId);
-    const sibsOpen = collaterals.length > 0 && openSiblingsFor.has(personId);
-    const matched = matchesFilter(p, q, showSiblings);
+    emblemView.innerHTML = `
+      <div class="tree-emblem-card" id="open-tree-symbol" role="button" tabindex="0" aria-label="Tocar na árvore genealógica para expandir as gerações">
+        <svg class="tree-emblem-svg" viewBox="0 0 340 280" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="trunkGrad" x1="170" y1="115" x2="170" y2="265" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#0f766e" />
+              <stop offset="55%" stop-color="#854d0e" />
+              <stop offset="100%" stop-color="#9a3412" />
+            </linearGradient>
+            <radialGradient id="canopyTeal" cx="50%" cy="45%" r="55%">
+              <stop offset="0%" stop-color="rgba(16, 185, 129, 0.42)" />
+              <stop offset="100%" stop-color="rgba(15, 118, 110, 0.14)" />
+            </radialGradient>
+            <radialGradient id="canopySky" cx="50%" cy="45%" r="55%">
+              <stop offset="0%" stop-color="rgba(14, 165, 233, 0.34)" />
+              <stop offset="100%" stop-color="rgba(3, 105, 161, 0.1)" />
+            </radialGradient>
+            <radialGradient id="canopyWarm" cx="50%" cy="50%" r="55%">
+              <stop offset="0%" stop-color="rgba(245, 158, 11, 0.32)" />
+              <stop offset="100%" stop-color="rgba(194, 65, 12, 0.08)" />
+            </radialGradient>
+          </defs>
 
-    const parentsToggle = hasParents
-      ? `<button type="button" class="mini-pill ${parentsOpen ? "is-open" : ""}" data-cascade-parents="${escapeHtml(
-          p.id
-        )}">${parentsOpen ? "Ocultar pais ↑" : `Ver pais (${parents.length}) ↓`}</button>`
-      : "";
+          <!-- Translucent Liquid Glass canopy layers -->
+          <circle cx="170" cy="108" r="88" fill="url(#canopyTeal)" stroke="rgba(255,255,255,0.8)" stroke-width="1.5" />
+          <circle cx="106" cy="126" r="56" fill="url(#canopyWarm)" stroke="rgba(255,255,255,0.75)" stroke-width="1.4" />
+          <circle cx="234" cy="126" r="56" fill="url(#canopySky)" stroke="rgba(255,255,255,0.75)" stroke-width="1.4" />
+          <circle cx="142" cy="70" r="48" fill="rgba(255,255,255,0.34)" stroke="rgba(255,255,255,0.85)" stroke-width="1.2" />
+          <circle cx="204" cy="76" r="44" fill="rgba(52,211,153,0.22)" stroke="rgba(255,255,255,0.82)" stroke-width="1.2" />
 
-    const sibLabel =
-      personId === "manoel-augusto"
-        ? "6 irmãos + sobrinha"
-        : personId === "alexandrina"
-        ? "8 irmãos / meios-irmãos"
-        : `${collaterals.length} irmãs`;
+          <!-- Flowing roots and organic branching trunk -->
+          <path d="M170 236 C152 248, 124 256, 98 258 M170 236 C188 248, 216 256, 242 258 M170 236 C166 250, 156 260, 146 265 M170 236 C174 250, 184 260, 194 265"
+            stroke="url(#trunkGrad)" stroke-width="3.2" stroke-linecap="round" opacity="0.82" />
 
-    const sibToggle = collaterals.length
-      ? `<button type="button" class="mini-pill sib-pill ${sibsOpen ? "is-open" : ""}" data-cascade-sibs="${escapeHtml(
-          p.id
-        )}">${sibsOpen ? `Ocultar ${sibLabel}` : `+ ${sibLabel}`}</button>`
-      : "";
+          <path d="M164 238 C166 196, 166 168, 167 132 C167 104, 154 88, 134 72 M176 238 C174 196, 174 168, 173 132 C173 104, 188 90, 210 74"
+            stroke="url(#trunkGrad)" stroke-width="5.5" stroke-linecap="round" />
 
-    const actionsHtml =
-      parentsToggle || sibToggle
-        ? `<div class="cascade-actions">${parentsToggle}${sibToggle}</div>`
-        : "";
+          <!-- Left & right upper branches -->
+          <path d="M168 158 C142 146, 118 134, 96 116 M172 158 C198 146, 222 134, 244 116 M168 118 C154 96, 134 80, 108 66 M172 118 C188 96, 208 80, 234 66"
+            stroke="#0f766e" stroke-width="3" stroke-linecap="round" opacity="0.88" />
 
-    const sibsHtml = sibsOpen
-      ? `<div class="cascade-siblings-list">
-          ${collaterals
-            .map(
-              (s) => `
-            <div class="cascade-node-wrap">
-              <div class="cascade-card branch-${escapeHtml(s.branch)} is-sibling ${
-                matchesFilter(s, q, true) ? "" : "is-dimmed"
-              }">
-                <button type="button" class="cascade-main-btn" data-person-id="${escapeHtml(s.id)}">
-                  <div class="cascade-top">
-                    <span class="role-tag">${escapeHtml(s.role)}</span>
-                    <span class="fs-id">${escapeHtml(s.fsId)}</span>
-                  </div>
-                  <div class="cascade-name">${escapeHtml(s.name)}</div>
-                  <p class="cascade-meta">${escapeHtml(s.dates)} · ${escapeHtml(s.places)}</p>
-                </button>
-              </div>
-            </div>
-          `
-            )
+          <!-- Glowing generation fruit/leaf buds inside the canopy -->
+          <circle cx="96" cy="116" r="7" fill="#c2410c" stroke="#fff" stroke-width="2" />
+          <circle cx="244" cy="116" r="7" fill="#0369a1" stroke="#fff" stroke-width="2" />
+          <circle cx="108" cy="66" r="6.5" fill="#b45309" stroke="#fff" stroke-width="2" />
+          <circle cx="234" cy="66" r="6.5" fill="#0f766e" stroke="#fff" stroke-width="2" />
+          <circle cx="134" cy="72" r="5.5" fill="#0f766e" stroke="#fff" stroke-width="2" />
+          <circle cx="210" cy="74" r="5.5" fill="#0284c7" stroke="#fff" stroke-width="2" />
+          <circle cx="170" cy="156" r="7.5" fill="#0f766e" stroke="#fff" stroke-width="2.2" />
+          <circle cx="170" cy="228" r="8" fill="#0f766e" stroke="#fff" stroke-width="2.4" />
+        </svg>
+
+        <div class="emblem-root-pill">
+          <span class="emblem-root-dot" aria-hidden="true"></span>
+          <span>Raiz: Evandro Ferreira Paulino · 1ª Geração</span>
+        </div>
+
+        <h3 class="emblem-title">Toque na árvore para explorar suas raízes</h3>
+        <p class="emblem-sub">
+          Comece pela raiz e vá clicando em cada ramo para revelar avós, bisavós, tetravós e irmãos até c. 1850.
+        </p>
+        <button type="button" class="emblem-cta" id="btn-start-tree">
+          <span>Explorar árvore genealógica</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    `;
+
+    const triggerOpen = () => {
+      treeStarted = true;
+      lineagePath = ["evandro"];
+      selectedPersonId = "evandro";
+      detailCollateralsOpen = false;
+      renderTreeSection();
+    };
+
+    const card = document.getElementById("open-tree-symbol");
+    const btn = document.getElementById("btn-start-tree");
+    if (card) {
+      card.addEventListener("click", triggerOpen);
+      card.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter" || ev.key === " ") {
+          ev.preventDefault();
+          triggerOpen();
+        }
+      });
+    }
+    if (btn) {
+      btn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        triggerOpen();
+      });
+    }
+  }
+
+  // =========================================================
+  // MODO 1B: ÁRVORE VISUAL PROGRESSIVA (SEM POLUIÇÃO NO CELULAR)
+  // =========================================================
+  function renderFocusedExplorer() {
+    emblemView.hidden = true;
+    explorerView.hidden = false;
+    detailPanel.hidden = false;
+
+    const focusId = lineagePath[lineagePath.length - 1];
+    const focusPerson = findPerson(focusId);
+    if (!focusPerson) return;
+
+    const parents = (PEDIGREE_EDGES[focusId] || []).map(findPerson).filter(Boolean);
+    const parentGen = parents.length ? parents[0].generation : focusPerson.generation;
+
+    // 6-generation meter
+    const genMeterHtml = [1, 2, 3, 4, 5, 6]
+      .map((lvl) => {
+        const cls =
+          lvl === parentGen
+            ? "is-active"
+            : lvl <= focusPerson.generation
+            ? "is-reached"
+            : "";
+        return `<span class="gen-pip ${cls}">${lvl}ª</span>`;
+      })
+      .join("");
+
+    // Clickable breadcrumb trail along the trunk
+    const trailHtml = lineagePath
+      .map((pid, idx) => {
+        const p = findPerson(pid);
+        if (!p) return "";
+        const shortName =
+          p.name.split(" ").slice(0, 2).join(" ") + (idx === 0 ? " (Raiz)" : "");
+        const isCurrent = idx === lineagePath.length - 1;
+        return `
+          ${idx > 0 ? `<span class="trail-sep" aria-hidden="true">›</span>` : ""}
+          <button type="button" class="trail-btn ${isCurrent ? "is-current" : ""}" data-trail-idx="${idx}">
+            ${escapeHtml(shortName)}
+          </button>
+        `;
+      })
+      .join("");
+
+    // Canopy parent leaf cards (0, 1, or 2 cards side-by-side)
+    let canopyHtml = "";
+    let svgConnectorHtml = "";
+
+    if (parents.length === 2) {
+      const marriageBadge =
+        focusId === "cicero"
+          ? `<span class="canopy-marriage-badge">💍 02/04/1934 · Água Preta</span>`
+          : "";
+
+      canopyHtml = `
+        <div class="canopy-parents-grid">
+          ${parents
+            .map((parent) => renderLeafCard(parent))
             .join("")}
-        </div>`
-      : "";
-
-    let marriageNote = "";
-    if (personId === "cicero" && parentsOpen) {
-      marriageNote = `<span class="marriage-banner">Casamento dos pais: 02/04/1934 · Água Preta–PE</span>`;
+        </div>
+      `;
+      svgConnectorHtml = `
+        <div class="canopy-svg-wrap" aria-hidden="true">
+          ${marriageBadge}
+          <svg viewBox="0 0 320 58" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="branchLeft" x1="160" y1="58" x2="80" y2="0" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#0f766e" stop-opacity="0.7" />
+                <stop offset="100%" stop-color="#c2410c" stop-opacity="0.6" />
+              </linearGradient>
+              <linearGradient id="branchRight" x1="160" y1="58" x2="240" y2="0" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#0f766e" stop-opacity="0.7" />
+                <stop offset="100%" stop-color="#0369a1" stop-opacity="0.6" />
+              </linearGradient>
+            </defs>
+            <path d="M 160 58 C 160 28, 78 36, 78 0" fill="none" stroke="url(#branchLeft)" stroke-width="3" stroke-linecap="round" />
+            <path d="M 160 58 C 160 28, 242 36, 242 0" fill="none" stroke="url(#branchRight)" stroke-width="3" stroke-linecap="round" />
+            <circle cx="160" cy="40" r="4" fill="#0f766e" />
+          </svg>
+        </div>
+      `;
+    } else if (parents.length === 1) {
+      canopyHtml = `
+        <div class="canopy-parents-grid is-single">
+          ${renderLeafCard(parents[0])}
+        </div>
+      `;
+      svgConnectorHtml = `
+        <div class="canopy-svg-wrap" aria-hidden="true">
+          <svg viewBox="0 0 320 52" preserveAspectRatio="none">
+            <path d="M 160 52 L 160 0" fill="none" stroke="rgba(15,118,110,0.62)" stroke-width="3" stroke-linecap="round" />
+            <circle cx="160" cy="26" r="3.5" fill="#0f766e" />
+          </svg>
+        </div>
+      `;
+    } else {
+      canopyHtml = `
+        <div class="canopy-end-crown">
+          🌱 <strong>Topo documentado deste ramo (${focusPerson.generation}ª geração)</strong><br/>
+          Registros anteriores a este nome seguem em investigação nos livros paroquiais.
+        </div>
+      `;
+      svgConnectorHtml = `
+        <div class="canopy-svg-wrap" style="height:34px;" aria-hidden="true">
+          <svg viewBox="0 0 320 34" preserveAspectRatio="none">
+            <path d="M 160 34 L 160 0" fill="none" stroke="rgba(15,118,110,0.4)" stroke-width="2.5" stroke-dasharray="4 4" />
+          </svg>
+        </div>
+      `;
     }
 
-    const childrenHtml = parentsOpen
-      ? `<div class="cascade-children">
-          ${marriageNote}
-          ${parents.map((pid) => renderCascadeNode(pid, q, showSiblings)).join("")}
-        </div>`
-      : "";
+    const canStepBack = lineagePath.length > 1;
+    const prevPerson = canStepBack ? findPerson(lineagePath[lineagePath.length - 2]) : null;
+
+    explorerView.innerHTML = `
+      <div class="explorer-topbar">
+        <div class="gen-meter" title="Progresso pelas 6 gerações">${genMeterHtml}</div>
+        <button type="button" class="btn-reset-symbol" id="btn-back-symbol">🌳 Símbolo inicial</button>
+      </div>
+
+      <div class="lineage-trail" aria-label="Caminho na árvore">${trailHtml}</div>
+
+      <div class="tree-canopy-stage">
+        ${canopyHtml}
+        ${svgConnectorHtml}
+        <div class="trunk-wrap">
+          <button type="button" class="trunk-card branch-${escapeHtml(focusPerson.branch)} ${
+      selectedPersonId === focusPerson.id ? "is-selected" : ""
+    }" data-select-person="${escapeHtml(focusPerson.id)}">
+            <span class="role-tag">${escapeHtml(focusPerson.role)}</span>
+            <strong class="trunk-name">${escapeHtml(focusPerson.name)}</strong>
+            <span class="trunk-meta">${escapeHtml(shortDateLabel(focusPerson.dates))}</span>
+          </button>
+          ${
+            canStepBack && prevPerson
+              ? `<button type="button" class="trunk-back-btn" id="btn-step-down">← Descer para ${escapeHtml(
+                  prevPerson.name.split(" ").slice(0, 2).join(" ")
+                )}</button>`
+              : ""
+          }
+        </div>
+      </div>
+    `;
+
+    // Wire events
+    document.getElementById("btn-back-symbol").addEventListener("click", () => {
+      treeStarted = false;
+      renderTreeSection();
+    });
+
+    explorerView.querySelectorAll("[data-trail-idx]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.trailIdx);
+        lineagePath = lineagePath.slice(0, idx + 1);
+        selectedPersonId = lineagePath[lineagePath.length - 1];
+        detailCollateralsOpen = false;
+        renderTreeSection();
+      });
+    });
+
+    const stepDownBtn = document.getElementById("btn-step-down");
+    if (stepDownBtn) {
+      stepDownBtn.addEventListener("click", () => {
+        if (lineagePath.length > 1) {
+          lineagePath = lineagePath.slice(0, -1);
+          selectedPersonId = lineagePath[lineagePath.length - 1];
+          detailCollateralsOpen = false;
+          renderTreeSection();
+        }
+      });
+    }
+
+    explorerView.querySelectorAll("[data-select-person]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedPersonId = btn.dataset.selectPerson;
+        detailCollateralsOpen = false;
+        renderFocusedExplorer();
+        renderDetailPanel();
+      });
+    });
+
+    explorerView.querySelectorAll("[data-climb-id]").forEach((btn) => {
+      btn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        const nextId = btn.dataset.climbId;
+        lineagePath = [...lineagePath, nextId];
+        selectedPersonId = nextId;
+        detailCollateralsOpen = false;
+        renderTreeSection();
+      });
+    });
+  }
+
+  function renderLeafCard(person) {
+    const grandParents = PEDIGREE_EDGES[person.id] || [];
+    const collaterals = getCollateralsFor(person.id);
+    const isSelected = selectedPersonId === person.id;
+
+    let actionEl = "";
+    if (grandParents.length > 0) {
+      actionEl = `<button type="button" class="leaf-expand-btn" data-climb-id="${escapeHtml(
+        person.id
+      )}">🌿 Expandir pais (+${grandParents.length}) ↑</button>`;
+    } else if (collaterals.length > 0) {
+      actionEl = `<div class="leaf-hint-end">Toque acima p/ ver ramo</div>`;
+    } else {
+      actionEl = `<div class="leaf-hint-end">${person.generation}ª geração · Toque p/ detalhes</div>`;
+    }
 
     return `
-      <div class="cascade-branch cascade-branch-${escapeHtml(p.branch)}">
-        <div class="cascade-node-wrap">
-          <div class="cascade-card branch-${escapeHtml(p.branch)} ${matched ? "" : "is-dimmed"}">
-            <button type="button" class="cascade-main-btn" data-person-id="${escapeHtml(p.id)}">
-              <div class="cascade-top">
-                <span class="role-tag">${escapeHtml(p.role)}</span>
-                <span class="fs-id">${escapeHtml(p.fsId)}</span>
-              </div>
-              <div class="cascade-name">${escapeHtml(p.name)}</div>
-              <p class="cascade-meta">${escapeHtml(p.dates)}</p>
-              <p class="cascade-meta">${escapeHtml(p.places)}</p>
-            </button>
-            ${actionsHtml}
-          </div>
-        </div>
-        ${sibsHtml}
-        ${childrenHtml}
+      <div class="leaf-node branch-${escapeHtml(person.branch)} ${isSelected ? "is-selected" : ""}">
+        <button type="button" class="leaf-card-btn" data-select-person="${escapeHtml(person.id)}">
+          <span class="leaf-role">${escapeHtml(person.role)}</span>
+          <strong class="leaf-name">${escapeHtml(person.name)}</strong>
+          <span class="leaf-date">${escapeHtml(shortDateLabel(person.dates))}</span>
+        </button>
+        ${actionEl}
       </div>
     `;
   }
 
-  function renderCascade() {
-    const showSiblings = toggleSiblings.checked;
-    const q = searchQuery.trim().toLowerCase();
-
-    // Auto-open sibling drawers when search matches a collateral person
-    if (q && showSiblings) {
-      ["cicero", "manoel-augusto", "alexandrina"].forEach((anchorId) => {
-        const hasMatch = getCollateralsFor(anchorId).some((c) => matchesFilter(c, q, true));
-        if (hasMatch) openSiblingsFor.add(anchorId);
-      });
-    }
-
-    cascadeContainer.innerHTML = renderCascadeNode("evandro", q, showSiblings);
-
-    cascadeContainer.querySelectorAll(".cascade-main-btn").forEach((btn) => {
-      btn.addEventListener("click", () => openPersonModal(btn.dataset.personId));
-    });
-
-    cascadeContainer.querySelectorAll("[data-cascade-parents]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const pid = btn.dataset.cascadeParents;
-        if (collapsedAncestors.has(pid)) collapsedAncestors.delete(pid);
-        else collapsedAncestors.add(pid);
-        renderCascade();
-        renderDiagram();
-      });
-    });
-
-    cascadeContainer.querySelectorAll("[data-cascade-sibs]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const pid = btn.dataset.cascadeSibs;
-        if (openSiblingsFor.has(pid)) openSiblingsFor.delete(pid);
-        else openSiblingsFor.add(pid);
-        renderCascade();
-      });
-    });
+  // =========================================================
+  // PAINEL EXPANSÍVEL DE DETALHES (IN-PLACE NO MODO ÁRVORE)
+  // =========================================================
+  function personChipButtons(ids, attrName = "data-panel-jump") {
+    return ids
+      .map((id) => findPerson(id))
+      .filter(Boolean)
+      .map(
+        (rel) =>
+          `<button type="button" class="btn-link secondary" ${attrName}="${escapeHtml(
+            rel.id
+          )}">${escapeHtml(rel.name)}</button>`
+      )
+      .join("");
   }
 
-  // =========================================================
-  // MODO 2: DIAGRAMA HORIZONTAL SVG (LINHA DIRETA)
-  // =========================================================
-  function renderDiagram() {
-    const showSiblings = toggleSiblings.checked;
-    const q = searchQuery.trim().toLowerCase();
+  function renderDetailPanel() {
+    if (!treeStarted) {
+      detailPanel.hidden = true;
+      return;
+    }
+    const person = findPerson(selectedPersonId);
+    if (!person) return;
 
-    const CARD_W = 200;
-    const CARD_H = 78;
-    const COL_GAP = 58;
-    const STEP_X = CARD_W + COL_GAP;
-    const PAD_X = 16;
-    const TOP_OFFSET = 44;
-    const TOTAL_W = PAD_X * 2 + STEP_X * 5 + CARD_W + 24;
-    const TOTAL_H = 670;
+    detailPanel.hidden = false;
 
-    treeCanvas.style.width = `${TOTAL_W}px`;
-    treeCanvas.style.height = `${TOTAL_H}px`;
-    treeNodes.style.width = `${TOTAL_W}px`;
-    treeNodes.style.height = `${TOTAL_H}px`;
-    treeLines.setAttribute("width", String(TOTAL_W));
-    treeLines.setAttribute("height", String(TOTAL_H));
-    treeLines.setAttribute("viewBox", `0 0 ${TOTAL_W} ${TOTAL_H}`);
+    const childIds = data.people
+      .filter((other) => (other.parentIds || []).includes(person.id))
+      .map((other) => other.id);
 
-    const colTitles = [
-      "1ª Geração",
-      "2ª Geração",
-      "3ª · Avós",
-      "4ª · Bisavós",
-      "5ª · Trisavós",
-      "6ª · Tetravós"
-    ];
+    const ascParents = PEDIGREE_EDGES[person.id] || [];
+    const collaterals = getCollateralsFor(person.id);
 
-    const visibleNodes = new Map();
-    TREE_LAYOUT.forEach((slot) => {
-      const p = findPerson(slot.id);
-      if (!p || isHiddenByCollapse(slot.id)) return;
-      visibleNodes.set(slot.id, {
-        ...slot,
-        person: p,
-        x: PAD_X + slot.col * STEP_X,
-        y: TOP_OFFSET + slot.y
-      });
-    });
+    const climbBtn =
+      ascParents.length > 0 && lineagePath[lineagePath.length - 1] !== person.id
+        ? `<button type="button" class="btn-link" data-panel-climb="${escapeHtml(
+            person.id
+          )}">🌿 Subir galho na árvore (ver pais ↑)</button>`
+        : "";
 
-    const activeChain = highlightedPersonId
-      ? new Set([
-          ...getAncestorChain(highlightedPersonId),
-          ...getDescendantChain(highlightedPersonId)
-        ])
-      : null;
-
-    let nodesHtml = colTitles
-      .map((label, idx) => {
-        const x = PAD_X + idx * STEP_X;
-        return `<div class="tree-col-title" style="left:${x}px;width:${CARD_W}px;">${escapeHtml(label)}</div>`;
-      })
-      .join("");
-
-    visibleNodes.forEach((node) => {
-      const p = node.person;
-      const filterMatch = matchesFilter(p, q, showSiblings);
-      const chainMatch = !activeChain || activeChain.has(p.id);
-      const dimmed = !filterMatch || !chainMatch;
-      const isHighlight = activeChain && activeChain.has(p.id);
-      const hasParents = (PEDIGREE_EDGES[p.id] || []).length > 0;
-      const isCollapsed = collapsedAncestors.has(p.id);
-
-      const toggleBtn = hasParents
-        ? `<button type="button" class="node-toggle" data-toggle-id="${escapeHtml(p.id)}" title="${
-            isCollapsed ? "Expandir pais" : "Recolher pais"
-          }" aria-label="${isCollapsed ? "Expandir pais" : "Recolher pais"}">${
-            isCollapsed ? "+" : "−"
+    const collatToggleBtn =
+      collaterals.length > 0
+        ? `<button type="button" class="btn-link secondary" id="btn-toggle-panel-collat">${
+            detailCollateralsOpen
+              ? "Ocultar irmãos e colaterais"
+              : collateralButtonLabel(person.id, collaterals.length)
           }</button>`
         : "";
 
-      nodesHtml += `
-        <div class="tree-node branch-${escapeHtml(p.branch)} ${dimmed ? "is-dimmed" : ""} ${
-        isHighlight ? "is-highlighted" : ""
-      }" style="left:${node.x}px;top:${node.y}px;width:${CARD_W}px;min-height:${CARD_H}px;" data-person-id="${escapeHtml(
-        p.id
-      )}" role="button" tabindex="0">
-          <div class="tree-node-head">
-            <span class="tree-node-role">${escapeHtml(p.role)}</span>
-            <span class="fs-id">${escapeHtml(p.fsId)}</span>
+    const collatGridHtml =
+      detailCollateralsOpen && collaterals.length > 0
+        ? `
+        <div class="detail-collaterals-box">
+          <strong>Familiares colaterais deste ramo (${collaterals.length}):</strong>
+          <div class="detail-collaterals-grid">
+            ${collaterals
+              .map(
+                (c) => `
+              <button type="button" class="collat-mini-card branch-${escapeHtml(
+                c.branch
+              )}" data-panel-jump="${escapeHtml(c.id)}">
+                <strong>${escapeHtml(c.name)}</strong>
+                <small>${escapeHtml(c.role)} · ${escapeHtml(shortDateLabel(c.dates))}</small>
+              </button>
+            `
+              )
+              .join("")}
           </div>
-          <strong>${escapeHtml(p.name)}</strong>
-          <small>${escapeHtml(p.dates)}</small>
-          ${toggleBtn}
         </div>
-      `;
-    });
+      `
+        : "";
 
-    if (visibleNodes.has("manoel-augusto") && visibleNodes.has("alexandrina")) {
-      const m = visibleNodes.get("manoel-augusto");
-      const a = visibleNodes.get("alexandrina");
-      const midY = (m.y + a.y + CARD_H) / 2 - 11;
-      nodesHtml += `<div class="marriage-pill" style="left:${m.x + 12}px;top:${midY}px;">Casamento: 02/04/1934 · Água Preta</div>`;
+    const parentsHtml = person.parentIds?.length
+      ? `<div><strong>Pais:</strong><div class="modal-family-nav">${personChipButtons(
+          person.parentIds
+        )}</div></div>`
+      : "";
+    const partnersHtml = person.partnerIds?.length
+      ? `<div><strong>Cônjuge / Parceria:</strong><div class="modal-family-nav">${personChipButtons(
+          person.partnerIds
+        )}</div></div>`
+      : "";
+    const childrenHtml = childIds.length
+      ? `<div><strong>Filhos na árvore:</strong><div class="modal-family-nav">${personChipButtons(
+          childIds
+        )}</div></div>`
+      : "";
+
+    const linksHtml = (person.sources || [])
+      .map(
+        (s) =>
+          `<a class="btn-link secondary" href="${escapeHtml(
+            s.url
+          )}" target="_blank" rel="noopener">${escapeHtml(s.label)} ↗</a>`
+      )
+      .join("");
+
+    detailPanel.innerHTML = `
+      <div class="detail-head">
+        <div class="detail-badges">
+          <span class="role-tag">${escapeHtml(person.role)}</span>
+          <span class="fs-id">${escapeHtml(person.fsId)}</span>
+        </div>
+      </div>
+      <h3 class="detail-title">${escapeHtml(person.name)}</h3>
+      <p class="detail-bio">${escapeHtml(person.bio)}</p>
+      <div class="detail-facts">
+        <div><strong>Datas:</strong> ${escapeHtml(person.dates)}</div>
+        <div><strong>Locais:</strong> ${escapeHtml(person.places)}</div>
+        <div><strong>Perfil / Ocupação:</strong> ${escapeHtml(person.occupation)}</div>
+        ${parentsHtml}
+        ${partnersHtml}
+        ${childrenHtml}
+      </div>
+      <div class="detail-actions-row">
+        ${climbBtn}
+        ${collatToggleBtn}
+        ${linksHtml}
+      </div>
+      ${collatGridHtml}
+    `;
+
+    const toggleBtn = document.getElementById("btn-toggle-panel-collat");
+    if (toggleBtn) {
+      toggleBtn.addEventListener("click", () => {
+        detailCollateralsOpen = !detailCollateralsOpen;
+        renderDetailPanel();
+      });
     }
 
-    treeNodes.innerHTML = nodesHtml;
+    const panelClimb = detailPanel.querySelector("[data-panel-climb]");
+    if (panelClimb) {
+      panelClimb.addEventListener("click", () => {
+        const pid = panelClimb.dataset.panelClimb;
+        lineagePath = buildPathTo(pid);
+        selectedPersonId = pid;
+        detailCollateralsOpen = false;
+        renderTreeSection();
+      });
+    }
 
-    let pathsHtml = "";
-    Object.entries(PEDIGREE_EDGES).forEach(([childId, parentIds]) => {
-      const child = visibleNodes.get(childId);
-      if (!child) return;
-      const startX = child.x + CARD_W;
-      const startY = child.y + CARD_H / 2;
-
-      parentIds.forEach((parentId) => {
-        const parent = visibleNodes.get(parentId);
-        if (!parent) return;
-        const endX = parent.x;
-        const endY = parent.y + CARD_H / 2;
-        const ctrlOffset = (endX - startX) * 0.5;
-        const highlighted = activeChain && activeChain.has(childId) && activeChain.has(parentId);
-        const dimmed = activeChain && !highlighted;
-        pathsHtml += `<path class="tree-link-path ${highlighted ? "is-highlighted" : ""} ${
-          dimmed ? "is-dimmed" : ""
-        }" d="M ${startX} ${startY} C ${startX + ctrlOffset} ${startY}, ${endX - ctrlOffset} ${endY}, ${endX} ${endY}" />`;
+    detailPanel.querySelectorAll("[data-panel-jump]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const jumpId = btn.dataset.panelJump;
+        selectedPersonId = jumpId;
+        if (PEDIGREE_EDGES[jumpId] || jumpId === "evandro") {
+          lineagePath = buildPathTo(jumpId);
+        }
+        detailCollateralsOpen = false;
+        renderFocusedExplorer();
+        renderDetailPanel();
+        detailPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
       });
     });
-
-    treeLines.innerHTML = pathsHtml;
-
-    treeNodes.querySelectorAll(".tree-node").forEach((el) => {
-      const pid = el.dataset.personId;
-      el.addEventListener("click", (ev) => {
-        if (ev.target.closest(".node-toggle")) return;
-        highlightedPersonId = pid;
-        renderDiagram();
-        openPersonModal(pid);
-      });
-    });
-
-    treeNodes.querySelectorAll(".node-toggle").forEach((btn) => {
-      btn.addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        const tid = btn.dataset.toggleId;
-        if (collapsedAncestors.has(tid)) collapsedAncestors.delete(tid);
-        else collapsedAncestors.add(tid);
-        renderDiagram();
-        renderCascade();
-      });
-    });
-
-    applyZoom();
   }
 
-  function applyZoom() {
-    treeCanvas.style.transform = `scale(${zoomScale})`;
-    zoomResetBtn.textContent = `${Math.round(zoomScale * 100)}%`;
+  function renderTreeSection() {
+    renderTreeEmblem();
+    if (treeStarted) {
+      renderFocusedExplorer();
+      renderDetailPanel();
+    }
   }
 
   // =========================================================
-  // MODO 3: LISTA POR GERAÇÃO
+  // MODO 2: DIAGRAMA/DIRETÓRIO COMPLETO DOS 37 PARENTES
   // =========================================================
+  function matchesFilter(p, q, showSiblings) {
+    if (!showSiblings && p.isSibling) return false;
+    if (activeBranch !== "all" && p.branch !== activeBranch && p.branch !== "nucleo") {
+      return false;
+    }
+    if (q) {
+      const hay = `${p.name} ${p.places} ${p.occupation} ${p.role} ${p.fsId}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  }
+
   function renderGenerationCards() {
     const showSiblings = toggleSiblings.checked;
     const q = searchQuery.trim().toLowerCase();
-
     const filtered = data.people.filter((p) => matchesFilter(p, q, showSiblings));
 
     const html = data.generations
@@ -504,28 +721,9 @@
     });
   }
 
-  function renderAllTreeViews() {
-    renderCascade();
-    renderDiagram();
-    renderGenerationCards();
-  }
-
   // =========================================================
-  // MODAL INTERATIVO COM NAVEGAÇÃO ENTRE PARENTES
+  // MODAL (MAPA & DIRETÓRIO)
   // =========================================================
-  function personChipButtons(ids) {
-    return ids
-      .map((id) => findPerson(id))
-      .filter(Boolean)
-      .map(
-        (rel) =>
-          `<button type="button" class="btn-link secondary" data-jump-person="${escapeHtml(
-            rel.id
-          )}">${escapeHtml(rel.name)}</button>`
-      )
-      .join("");
-  }
-
   function openPersonModal(personId) {
     const person = findPerson(personId);
     if (!person) return;
@@ -535,28 +733,44 @@
       .map((other) => other.id);
 
     const parentsHtml = person.parentIds?.length
-      ? `<div><strong>Pais:</strong><div class="modal-family-nav">${personChipButtons(person.parentIds)}</div></div>`
+      ? `<div><strong>Pais:</strong><div class="modal-family-nav">${personChipButtons(
+          person.parentIds,
+          "data-jump-person"
+        )}</div></div>`
       : "";
     const partnersHtml = person.partnerIds?.length
-      ? `<div><strong>Cônjuge / Parceria:</strong><div class="modal-family-nav">${personChipButtons(person.partnerIds)}</div></div>`
+      ? `<div><strong>Cônjuge / Parceria:</strong><div class="modal-family-nav">${personChipButtons(
+          person.partnerIds,
+          "data-jump-person"
+        )}</div></div>`
       : "";
     const childrenHtml = childIds.length
-      ? `<div><strong>Filhos na árvore:</strong><div class="modal-family-nav">${personChipButtons(childIds)}</div></div>`
+      ? `<div><strong>Filhos na árvore:</strong><div class="modal-family-nav">${personChipButtons(
+          childIds,
+          "data-jump-person"
+        )}</div></div>`
       : "";
     const siblingsHtml = person.siblingIds?.length
-      ? `<div><strong>Irmãos e colaterais:</strong><div class="modal-family-nav">${personChipButtons(person.siblingIds)}</div></div>`
+      ? `<div><strong>Irmãos e colaterais:</strong><div class="modal-family-nav">${personChipButtons(
+          person.siblingIds,
+          "data-jump-person"
+        )}</div></div>`
       : "";
 
     const linksHtml = (person.sources || [])
       .map(
         (s) =>
-          `<a class="btn-link" href="${escapeHtml(s.url)}" target="_blank" rel="noopener">${escapeHtml(s.label)}</a>`
+          `<a class="btn-link" href="${escapeHtml(
+            s.url
+          )}" target="_blank" rel="noopener">${escapeHtml(s.label)}</a>`
       )
       .join("");
 
     modalBody.innerHTML = `
       <span class="role-tag">${escapeHtml(person.role)} · ${escapeHtml(person.fsId)}</span>
-      <h2 id="modal-name" style="margin-top:0.55rem;margin-bottom:0.4rem;">${escapeHtml(person.name)}</h2>
+      <h2 id="modal-name" style="margin-top:0.55rem;margin-bottom:0.4rem;">${escapeHtml(
+        person.name
+      )}</h2>
       <p style="margin-top:0;color:var(--muted);">${escapeHtml(person.bio)}</p>
       <div class="modal-detail-list">
         <div><strong>Datas:</strong> ${escapeHtml(person.dates)}</div>
@@ -580,10 +794,11 @@
 
   function closeModal() {
     modal.hidden = true;
-    highlightedPersonId = null;
-    renderDiagram();
   }
 
+  // =========================================================
+  // HISTÓRIAS, LINHA DO TEMPO, PESQUISA E MAPA
+  // =========================================================
   function renderStories() {
     storyGrid.innerHTML = data.stories
       .map(
@@ -632,7 +847,9 @@
         <td>${escapeHtml(src.doc)}</td>
         <td>${escapeHtml(src.people)}</td>
         <td>${escapeHtml(src.place)}</td>
-        <td><a href="${escapeHtml(src.url)}" target="_blank" rel="noopener">${escapeHtml(src.ref)}</a></td>
+        <td><a href="${escapeHtml(src.url)}" target="_blank" rel="noopener">${escapeHtml(
+          src.ref
+        )}</a></td>
       </tr>
     `
       )
@@ -644,7 +861,9 @@
     listEl.innerHTML = data.places
       .map(
         (pl, idx) => `
-      <button type="button" class="place-btn ${idx === 0 ? "active" : ""}" data-place-id="${escapeHtml(pl.id)}">
+      <button type="button" class="place-btn ${idx === 0 ? "active" : ""}" data-place-id="${escapeHtml(
+          pl.id
+        )}">
         <strong>${escapeHtml(pl.name)}</strong>
         <small>${escapeHtml(pl.summary)}</small>
         <span class="place-precision">${escapeHtml(pl.precision)}</span>
@@ -670,7 +889,9 @@
       const peopleBtns = linkedPeople
         .map(
           (p) =>
-            `<button type="button" class="btn-link secondary" style="margin:2px 4px 2px 0;padding:2px 7px;font-size:12px;" data-popup-person="${escapeHtml(p.id)}">${escapeHtml(p.name)}</button>`
+            `<button type="button" class="btn-link secondary" style="margin:2px 4px 2px 0;padding:2px 7px;font-size:12px;" data-popup-person="${escapeHtml(
+              p.id
+            )}">${escapeHtml(p.name)}</button>`
         )
         .join("");
 
@@ -678,7 +899,7 @@
       marker.bindPopup(`
         <div style="max-width:260px;font-family:inherit;">
           <strong>${escapeHtml(pl.name)}</strong><br/>
-          <small style="color:#4b5563;">${escapeHtml(pl.precision)}</small>
+          <small style="color:#475569;">${escapeHtml(pl.precision)}</small>
           <p style="margin:6px 0;font-size:13px;">${escapeHtml(pl.summary)}</p>
           <div>${peopleBtns}</div>
         </div>
@@ -708,51 +929,18 @@
   }
 
   function setActiveView(mode) {
-    [viewCascadeBtn, viewDiagramBtn, viewCardsBtn].forEach((b) => b.classList.remove("active"));
-    cascadeWrap.hidden = mode !== "cascade";
-    diagramWrap.hidden = mode !== "diagram";
-    treeContainer.hidden = mode !== "cards";
-    if (mode === "cascade") viewCascadeBtn.classList.add("active");
-    if (mode === "diagram") viewDiagramBtn.classList.add("active");
-    if (mode === "cards") viewCardsBtn.classList.add("active");
+    viewTreeBtn.classList.toggle("active", mode === "tree");
+    viewCardsBtn.classList.toggle("active", mode === "cards");
+    visualWrap.hidden = mode !== "tree";
+    directoryWrap.hidden = mode !== "cards";
   }
 
-  viewCascadeBtn.addEventListener("click", () => setActiveView("cascade"));
-  viewDiagramBtn.addEventListener("click", () => setActiveView("diagram"));
+  viewTreeBtn.addEventListener("click", () => setActiveView("tree"));
   viewCardsBtn.addEventListener("click", () => setActiveView("cards"));
-
-  expandAllBtn.addEventListener("click", () => {
-    collapsedAncestors.clear();
-    ["cicero", "manoel-augusto", "alexandrina"].forEach((id) => openSiblingsFor.add(id));
-    toggleSiblings.checked = true;
-    renderAllTreeViews();
-  });
-
-  collapseSibsBtn.addEventListener("click", () => {
-    collapsedAncestors.clear();
-    openSiblingsFor.clear();
-    renderCascade();
-  });
-
-  zoomInBtn.addEventListener("click", () => {
-    zoomScale = Math.min(1.35, +(zoomScale + 0.12).toFixed(2));
-    applyZoom();
-  });
-
-  zoomOutBtn.addEventListener("click", () => {
-    zoomScale = Math.max(0.55, +(zoomScale - 0.12).toFixed(2));
-    applyZoom();
-  });
-
-  zoomResetBtn.addEventListener("click", () => {
-    zoomScale = 1;
-    applyZoom();
-    if (treeStage) treeStage.scrollTo({ left: 0, top: 0, behavior: "smooth" });
-  });
 
   searchInput.addEventListener("input", (e) => {
     searchQuery = e.target.value;
-    renderAllTreeViews();
+    renderGenerationCards();
   });
 
   branchButtons.forEach((btn) => {
@@ -760,11 +948,11 @@
       branchButtons.forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       activeBranch = btn.dataset.branch;
-      renderAllTreeViews();
+      renderGenerationCards();
     });
   });
 
-  toggleSiblings.addEventListener("change", renderAllTreeViews);
+  toggleSiblings.addEventListener("change", renderGenerationCards);
 
   modalClose.addEventListener("click", closeModal);
   modal.addEventListener("click", (e) => {
@@ -783,7 +971,11 @@
   });
 
   document.getElementById("stat-people").textContent = String(data.people.length);
-  renderAllTreeViews();
+  document.getElementById("stat-sources").textContent = String(data.primarySources.length);
+  document.getElementById("dir-count").textContent = String(data.people.length);
+
+  renderTreeSection();
+  renderGenerationCards();
   renderStories();
   renderMap();
   renderTimeline();

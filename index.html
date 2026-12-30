@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Família Muniz Ferreira — Árvore, Histórias e Mapa na Mata Sul de Pernambuco</title>
-  <meta name="description" content="Site interativo da linhagem materna da Família Muniz Ferreira: árvore genealógica até a 6ª geração, perfil histórico dos antepassados, mapa na Zona da Mata Sul de Pernambuco e metodologia de pesquisa." />
+  <meta name="description" content="Árvore genealógica interativa da linhagem materna da Família Muniz Ferreira: 6 gerações documentadas em Pernambuco e Paraíba, mapa interativo, linha do tempo e fontes primárias." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -20,28 +20,27 @@
 
   <header class="hero">
     <div class="hero-inner container">
-      <span class="badge-top">Zona da Mata Sul · Pernambuco · 1850–2017</span>
+      <span class="badge-top">Zona da Mata Sul · PE &amp; PB · 1850–2017</span>
       <h1>Família Muniz Ferreira</h1>
       <p class="hero-sub">
-        Das capelas e engenhos de <strong>Água Preta</strong>, <strong>Sertãozinho de Baixo</strong> e <strong>Maraial</strong> até <strong>Palmares</strong>:
-        uma viagem interativa por seis gerações documentadas em certidões civis e livros paroquiais.
+        Das capelas e engenhos de <strong>Água Preta</strong>, <strong>Sertãozinho de Baixo</strong> e <strong>Maraial</strong> até <strong>Palmares</strong>: seis gerações da linhagem materna em certidões civis e registros paroquiais.
       </p>
       <div class="hero-stats" id="hero-stats">
         <div class="stat-card">
           <strong id="stat-people">37</strong>
-          <span>Pessoas mapeadas</span>
+          <span>Pessoas</span>
         </div>
         <div class="stat-card">
           <strong>6</strong>
           <span>Gerações</span>
         </div>
         <div class="stat-card">
-          <strong>15</strong>
-          <span>Fontes primárias</span>
+          <strong id="stat-sources">15</strong>
+          <span>Fontes</span>
         </div>
         <div class="stat-card">
           <strong>c. 1850</strong>
-          <span>Registro mais antigo</span>
+          <span>Mais antigo</span>
         </div>
       </div>
     </div>
@@ -58,27 +57,36 @@
   </nav>
 
   <main class="container main-content">
-    <!-- SEÇÃO 1: ÁRVORE INTERATIVA -->
+    <!-- SEÇÃO 1: SÍMBOLO DA ÁRVORE INTERATIVA & DIRETÓRIO -->
     <section id="arvore" class="section-block">
-      <div class="section-head">
+      <div class="section-head tree-section-head">
         <div>
           <span class="eyebrow">Gerações 1 a 6</span>
           <h2>Árvore Genealógica Materna</h2>
-          <p class="section-desc">Toque em qualquer pessoa para abrir a biografia, profissão e documentos, ou expanda os botões de <strong>irmãos</strong> e <strong>pais</strong> dentro de cada ramo.</p>
+          <p class="section-desc">Toque na árvore para abrir os ramos e clique em qualquer familiar para expandir sua história, irmãos e documentos.</p>
         </div>
 
-        <div class="view-switch" role="group" aria-label="Modo de visualização da árvore">
-          <button type="button" class="chip active" id="view-cascade-btn">Árvore Interativa</button>
-          <button type="button" class="chip" id="view-diagram-btn">Mapa Horizontal</button>
-          <button type="button" class="chip" id="view-cards-btn">Por Geração</button>
+        <div class="view-switch" role="group" aria-label="Modo de visualização">
+          <button type="button" class="chip active" id="view-tree-btn">Árvore Visual</button>
+          <button type="button" class="chip" id="view-cards-btn">Todos (<span id="dir-count">37</span>)</button>
         </div>
+      </div>
 
+      <!-- MODO 1: SÍMBOLO DA ÁRVORE + EXPANSÃO PROGRESSIVA -->
+      <div id="tree-visual-wrap" class="tree-glass-stage">
+        <div id="tree-emblem-view" class="tree-emblem-view"></div>
+        <div id="tree-explorer-view" class="tree-explorer-view" hidden></div>
+        <div id="tree-detail-panel" class="tree-detail-panel" hidden aria-live="polite"></div>
+      </div>
+
+      <!-- MODO 2: DIRETÓRIO COMPLETO DOS 37 PARENTES -->
+      <div id="tree-directory-wrap" class="tree-directory-wrap" hidden>
         <div class="tree-controls">
-          <input type="search" id="tree-search" class="search-input" placeholder="Buscar por nome, ID ou lugar..." aria-label="Buscar pessoa ou lugar" />
+          <input type="search" id="tree-search" class="search-input" placeholder="Buscar por nome, lugar ou ID..." aria-label="Buscar pessoa ou lugar" />
           <div class="filter-pills" role="group" aria-label="Filtrar ramo">
             <button type="button" class="chip active" data-branch="all">Todos</button>
             <button type="button" class="chip" data-branch="ferreira">Ferreira / Calorindo</button>
-            <button type="button" class="chip" data-branch="leocadio">Leocádio / Conceição</button>
+            <button type="button" class="chip" data-branch="leocadio">Leocádio</button>
             <button type="button" class="chip" data-branch="muniz">Muniz / Flôr</button>
           </div>
           <label class="toggle-label">
@@ -86,50 +94,16 @@
             <span>Incluir irmãos e colaterais</span>
           </label>
         </div>
+        <div id="tree-generations" class="tree-generations" aria-live="polite"></div>
       </div>
-
-      <!-- MODO 1: ÁRVORE MOBILE-FIRST EM CASCATA CONECTADA -->
-      <div id="tree-cascade-wrap" class="tree-cascade-wrap">
-        <div class="cascade-toolbar">
-          <span class="diagram-hint">Toque em <strong>Recolher / Pais</strong> ou em <strong>+ Irmãos</strong> para explorar sem poluir a tela.</span>
-          <div class="zoom-controls">
-            <button type="button" class="chip" id="cascade-expand-all">Expandir tudo</button>
-            <button type="button" class="chip" id="cascade-collapse-sibs">Só linha direta</button>
-          </div>
-        </div>
-        <div id="tree-cascade" class="tree-cascade" aria-live="polite"></div>
-      </div>
-
-      <!-- MODO 2: DIAGRAMA HORIZONTAL SVG (LINHA DIRETA) -->
-      <div id="tree-diagram-wrap" class="tree-diagram-wrap" hidden>
-        <div class="diagram-toolbar">
-          <span class="diagram-hint">Visão panorâmica da linhagem direta (arraste para os lados ou ajuste o zoom).</span>
-          <div class="zoom-controls" role="group" aria-label="Zoom da árvore">
-            <button type="button" class="chip" id="zoom-out" title="Afastar">−</button>
-            <button type="button" class="chip" id="zoom-reset" title="Ajustar">100%</button>
-            <button type="button" class="chip" id="zoom-in" title="Aproximar">+</button>
-          </div>
-        </div>
-        <div id="tree-stage" class="tree-stage">
-          <div id="tree-canvas" class="tree-canvas">
-            <svg id="tree-lines" class="tree-lines" aria-hidden="true"></svg>
-            <div id="tree-nodes" class="tree-nodes"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- MODO 3: LISTA POR GERAÇÃO -->
-      <div id="tree-generations" class="tree-generations" hidden aria-live="polite"></div>
     </section>
 
     <!-- SEÇÃO 2: QUEM ERAM E COMO VIVIAM -->
     <section id="perfis" class="section-block">
       <div class="section-head">
-        <div>
-          <span class="eyebrow">História Social</span>
-          <h2>Quem eram essas pessoas e como viviam</h2>
-          <p class="section-desc">O que as certidões e livros paroquiais revelam sobre o cotidiano, os ofícios e as mudanças da família entre os engenhos e a cidade.</p>
-        </div>
+        <span class="eyebrow">História Social</span>
+        <h2>Quem eram essas pessoas e como viviam</h2>
+        <p class="section-desc">O que as certidões e livros paroquiais revelam sobre os ofícios, a mobilidade e a vida cotidiana entre os engenhos e Palmares.</p>
       </div>
       <div class="story-grid" id="story-grid"></div>
     </section>
@@ -137,13 +111,11 @@
     <!-- SEÇÃO 3: MAPA INTERATIVO -->
     <section id="mapa" class="section-block">
       <div class="section-head">
-        <div>
-          <span class="eyebrow">Geografia da Memória</span>
-          <h2>Onde a família viveu</h2>
-          <p class="section-desc">
-            Os registros em Pernambuco giram em torno de um corredor de ~30 km entre <strong>Maraial</strong>, <strong>Sertãozinho de Baixo</strong>, <strong>Água Preta</strong> e <strong>Palmares</strong> — além de pistas recentes no Brejo/Litoral Norte da <strong>Paraíba</strong>.
-          </p>
-        </div>
+        <span class="eyebrow">Geografia da Memória</span>
+        <h2>Onde a família viveu</h2>
+        <p class="section-desc">
+          Corredor de ~30 km na Zona da Mata Sul de Pernambuco entre <strong>Maraial</strong>, <strong>Sertãozinho de Baixo</strong>, <strong>Água Preta</strong> e <strong>Palmares</strong> — além da pista histórica na <strong>Paraíba</strong>.
+        </p>
       </div>
       <div class="map-layout">
         <div id="family-map" class="map-canvas" role="region" aria-label="Mapa dos locais da família"></div>
@@ -154,11 +126,9 @@
     <!-- SEÇÃO 4: LINHA DO TEMPO -->
     <section id="linha-tempo" class="section-block">
       <div class="section-head">
-        <div>
-          <span class="eyebrow">1850 a 2017</span>
-          <h2>Linha do Tempo Documentada</h2>
-          <p class="section-desc">Marcos reais extraídos de casamentos, batismos, registros de nascimento e óbitos lidos em imagens originais.</p>
-        </div>
+        <span class="eyebrow">1850 a 2017</span>
+        <h2>Linha do Tempo Documentada</h2>
+        <p class="section-desc">Marcos reais extraídos de casamentos, batismos, registros de nascimento e óbitos lidos nas imagens originais.</p>
       </div>
       <div class="timeline" id="timeline-list"></div>
     </section>
@@ -166,27 +136,25 @@
     <!-- SEÇÃO 5: SOBRE A PESQUISA -->
     <section id="pesquisa" class="section-block">
       <div class="section-head">
-        <div>
-          <span class="eyebrow">Metodologia e Transparência</span>
-          <h2>Como e onde esta pesquisa foi feita</h2>
-          <p class="section-desc">Registro transparente dos acervos, ferramentas digitais, fontes primárias verificadas e pistas que ainda aguardam confirmação.</p>
-        </div>
+        <span class="eyebrow">Metodologia e Transparência</span>
+        <h2>Como e onde esta pesquisa foi feita</h2>
+        <p class="section-desc">Acervos, critérios de confirmação documental e a relação completa de fontes primárias conferidas imagem por imagem.</p>
       </div>
 
       <div class="research-grid" id="research-cards"></div>
 
       <div class="sources-box">
         <h3>Acervo de documentos primários conferidos</h3>
-        <p class="sources-note">Todos os assentos abaixo foram conferidos nas imagens digitalizadas (e não apenas em transcrições automáticas de OCR).</p>
+        <p class="sources-note">Todos os 15 assentos abaixo foram lidos diretamente nas imagens digitalizadas (nunca apenas em transcrições automáticas de OCR).</p>
         <div class="table-wrap">
           <table class="sources-table">
             <thead>
               <tr>
                 <th>Ano</th>
                 <th>Documento</th>
-                <th>Pessoas envolvidas</th>
+                <th>Pessoas</th>
                 <th>Local</th>
-                <th>Referência / Link</th>
+                <th>Referência</th>
               </tr>
             </thead>
             <tbody id="sources-tbody"></tbody>
@@ -198,21 +166,16 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <p>
-        <strong>Projeto Família Muniz Ferreira</strong> · Pesquisa genealógica materna iniciada em dezembro de 2026.
-        Dados sensíveis de pessoas vivas (CPF, RG e datas completas) foram omitidos por privacidade.
-      </p>
-      <p class="footer-links">
-        <a href="https://github.com/evandroferreira8/FamiliaMunizFerreira" target="_blank" rel="noopener">Repositório no GitHub</a>
-        <span>·</span>
-        <a href="https://github.com/jotage0410/genealogia-brasil" target="_blank" rel="noopener">Metodologia: genealogia-brasil</a>
-        <span>·</span>
+      <p><strong>Família Muniz Ferreira</strong> · Dossiê digital da linhagem materna (dados sensíveis de pessoas vivas omitidos por privacidade).</p>
+      <div class="footer-links">
         <a href="https://www.familysearch.org/pt/tree/pedigree/landscape/GFW1-WWC" target="_blank" rel="noopener">Árvore no FamilySearch</a>
-      </p>
+        <span aria-hidden="true">·</span>
+        <a href="https://github.com/evandroferreira8/FamiliaMunizFerreira" target="_blank" rel="noopener">Repositório GitHub</a>
+      </div>
     </div>
   </footer>
 
-  <!-- MODAL DE DETALHES DA PESSOA -->
+  <!-- MODAL PARA CLIQUES NO DIRETÓRIO OU NO MAPA -->
   <div id="person-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-name">
     <div class="modal-card">
       <button type="button" class="modal-close" id="modal-close" aria-label="Fechar janela">&times;</button>
