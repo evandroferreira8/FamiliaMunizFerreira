@@ -60,6 +60,17 @@
       .replace(/"/g, "&quot;");
   }
 
+  function shortDisplayName(fullName) {
+    if (!fullName) return "";
+    const parts = fullName.trim().split(/\s+/);
+    if (parts.length <= 2) return fullName;
+    const connectors = new Set(["do", "da", "de", "dos", "das", "e"]);
+    if (connectors.has(parts[1].toLowerCase()) && parts.length >= 3) {
+      return `${parts[0]} ${parts[1]} ${parts[2]}`;
+    }
+    return `${parts[0]} ${parts[1]}`;
+  }
+
   function findPerson(id) {
     return data.people.find((p) => p.id === id);
   }
@@ -306,7 +317,7 @@
         const p = findPerson(pid);
         if (!p) return "";
         const shortName =
-          p.name.split(" ").slice(0, 2).join(" ") + (idx === 0 ? " (Raiz)" : "");
+          shortDisplayName(p.name) + (idx === 0 ? " (Raiz)" : "");
         const isCurrent = idx === lineagePath.length - 1;
         return `
           ${idx > 0 ? `<span class="trail-sep" aria-hidden="true">›</span>` : ""}
@@ -390,7 +401,7 @@
     explorerView.innerHTML = `
       <div class="explorer-topbar">
         <div class="gen-meter" title="Progresso pelas 6 gerações">${genMeterHtml}</div>
-        <button type="button" class="btn-reset-symbol" id="btn-back-symbol">🌳 Símbolo inicial</button>
+        <button type="button" class="btn-reset-symbol" id="btn-back-symbol">🌳 Símbolo</button>
       </div>
 
       <div class="lineage-trail" aria-label="Caminho na árvore">${trailHtml}</div>
@@ -409,7 +420,7 @@
           ${
             canStepBack && prevPerson
               ? `<button type="button" class="trunk-back-btn" id="btn-step-down">← Descer para ${escapeHtml(
-                  prevPerson.name.split(" ").slice(0, 2).join(" ")
+                  shortDisplayName(prevPerson.name)
                 )}</button>`
               : ""
           }
@@ -475,7 +486,7 @@
     if (grandParents.length > 0) {
       actionEl = `<button type="button" class="leaf-expand-btn" data-climb-id="${escapeHtml(
         person.id
-      )}">🌿 Expandir pais (+${grandParents.length}) ↑</button>`;
+      )}">🌿 Pais (+${grandParents.length}) ↑</button>`;
     } else if (collaterals.length > 0) {
       actionEl = `<div class="leaf-hint-end">Toque acima p/ ver ramo</div>`;
     } else {
