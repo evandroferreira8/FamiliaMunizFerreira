@@ -172,6 +172,7 @@ window.FAMILY_DATA = {
       occupation: "Jornaleiro (1934) e agricultor (1944); não alfabetizado (assinou a rogo)",
       parents: ["Augusto Ferreira dos Santos", "Francisca Maria do Espírito Santo"],
       spouse: "Alexandrina Maria da Conceição (cas. 02/04/1934)",
+      siblings: ["Maria Francisca Ferreira (1903, PV4C-2SF)", "José Augusto Ferreira (~1908, PV4C-7G1)", "Joana Maria do Espírito Santo (~1912, PV4C-3J4)", "João Augusto Ferreira (~1914, PV4C-5XK)", "Antonio Augusto Ferreira (~1917, PV4C-TQ4)", "Levino Augusto Ferreira (~1922, PV4H-1GQ)"],
       bio: "Trabalhou como jornaleiro (trabalhador rural pago por dia de serviço) no Sítio Mumbuca e como agricultor no Engenho Laranjeiras antes de se mudar para Palmares, onde faleceu em 1980 na Rua Agamenon Magalhães, nº 96. Em 1932 declarou o óbito da mãe Francisca, citando seus 6 irmãos no Engenho Buenos Ayres — entre eles José Augusto Ferreira (que declarou o óbito de Manoel em 1980 e do cunhado José Leocádio em 1977) e Levino Augusto Ferreira (pai de Dulcelene, falecida em 1951 no Sítio São Pedro).",
       sources: [
         { label: "Casamento (1934)", url: "https://www.familysearch.org/ark:/61903/3:1:S3HY-DYC9-HJL?view=index&personArk=%2Fark%3A%2F61903%2F1%3A1%3AX9TT-MBHK&action=view&cc=2016195&lang=pt" },
@@ -191,7 +192,7 @@ window.FAMILY_DATA = {
       occupation: "Doméstica e trabalhadora aposentada; passou a assinar Alexandrina Maria Ferreira após o casamento",
       parents: ["Joaquim Leocádio da Silva", "Josefa Maria da Conceição (ramo Leocádio)"],
       spouse: "Manoel Augusto Ferreira (cas. 02/04/1934)",
-      siblings: ["João (bat. 1910)", "Genuína (1917)", "Adalgisa Josepha (1918)"],
+      siblings: ["João (1910, PV4H-6C4)", "Genuína (1917, PV4C-XV9)", "Adalgisa Josepha (1918, PV4H-1GP)", "Meios-irmãos: Francisca Felisbina (PV4C-K9W)", "Rozenda (PV4C-M5D)", "José Leocádio (1902–1977, PV4C-FQS)", "Quitéria (PV4C-JYB)", "Francisco Leocádio (PV4H-NK2)"],
       bio: "Morava no Sítio Mumbuca quando casou aos 22 anos em 1934. Após a mudança para Palmares, viveu na Rua Santos Dumont, nº 382, onde faleceu viúva em 1986, sendo sepultada no Cemitério Parque das Palmeiras.",
       sources: [
         { label: "Casamento (1934)", url: "https://www.familysearch.org/ark:/61903/3:1:S3HY-DYC9-HJL?view=index&personArk=%2Fark%3A%2F61903%2F1%3A1%3AX9TT-MBHK&action=view&cc=2016195&lang=pt" },
@@ -513,8 +514,8 @@ window.FAMILY_DATA = {
       title: "Cuidados e o que falta investigar",
       items: [
         "Leitura direta na imagem salvou dois nomes alterados pelo OCR: 'José Calerendo' era na verdade 'José Calorindo', e 'João Caciano Muniz' era 'João Caetano Muniz'.",
-        "Pista em espera: existe um óbito em Sertãozinho de 'Irene Muniz' (1944–1992), filha de João Caetano Muniz e Josefa da Conceição; ficou fora da árvore por ainda não haver confirmação familiar.",
-        "Próxima fronteira: folhear livros paroquiais de 1840–1885 (Água Preta, Palmares, Quipapá) para tentar recuar antes de José Calorindo e Pedro Flôr da Silva."
+        "Na Paraíba (pista de Amaro Flôr da Silva, 1910), surgiram registros em Mamanguape (1893, padrinhos Pedro Flôr da Silva e Maria Francisca) e Areia (1898, homônimo ou parente filho de José Flor de Lyra), ainda sem vínculo documental fechado com nossa linha em Maraial.",
+        "Pista em espera: existe um óbito em Sertãozinho de 'Irene Muniz' (1944–1992), filha de João Caetano Muniz e Josefa da Conceição; ficou fora da árvore por ainda não haver confirmação familiar."
       ]
     }
   ],
