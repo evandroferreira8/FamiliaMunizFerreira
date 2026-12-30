@@ -85,8 +85,20 @@
       </div>
 
       <div id="tree-diagram-wrap" class="tree-diagram-wrap">
-        <div class="diagram-hint">Arraste ou deslize para o lado para explorar todas as 6 gerações conectadas.</div>
-        <div id="tree-diagram" class="tree-diagram"></div>
+        <div class="diagram-toolbar">
+          <span class="diagram-hint">Clique em qualquer pessoa para abrir história e documentos, ou use <strong>− / +</strong> nos cartões para recolher e expandir ramos.</span>
+          <div class="zoom-controls" role="group" aria-label="Zoom da árvore">
+            <button type="button" class="chip" id="zoom-out" title="Afastar">−</button>
+            <button type="button" class="chip" id="zoom-reset" title="Ajustar">100%</button>
+            <button type="button" class="chip" id="zoom-in" title="Aproximar">+</button>
+          </div>
+        </div>
+        <div id="tree-stage" class="tree-stage">
+          <div id="tree-canvas" class="tree-canvas">
+            <svg id="tree-lines" class="tree-lines" aria-hidden="true"></svg>
+            <div id="tree-nodes" class="tree-nodes"></div>
+          </div>
+        </div>
       </div>
 
       <div id="tree-generations" class="tree-generations" hidden aria-live="polite"></div>
@@ -194,7 +206,7 @@
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script src="data/family.js"></script>
+  <script src="family-data.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

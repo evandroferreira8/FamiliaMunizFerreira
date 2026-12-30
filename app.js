@@ -1,12 +1,16 @@
 (function () {
   const data = window.FAMILY_DATA;
-  if (!data) return;
-
   const treeContainer = document.getElementById("tree-generations");
   const diagramWrap = document.getElementById("tree-diagram-wrap");
-  const diagramContainer = document.getElementById("tree-diagram");
+  const treeStage = document.getElementById("tree-stage");
+  const treeCanvas = document.getElementById("tree-canvas");
+  const treeLines = document.getElementById("tree-lines");
+  const treeNodes = document.getElementById("tree-nodes");
   const viewDiagramBtn = document.getElementById("view-diagram-btn");
   const viewCardsBtn = document.getElementById("view-cards-btn");
+  const zoomInBtn = document.getElementById("zoom-in");
+  const zoomOutBtn = document.getElementById("zoom-out");
+  const zoomResetBtn = document.getElementById("zoom-reset");
   const searchInput = document.getElementById("tree-search");
   const branchButtons = document.querySelectorAll(".chip[data-branch]");
   const toggleSiblings = document.getElementById("toggle-siblings");
@@ -18,10 +22,57 @@
   const modalBody = document.getElementById("modal-body");
   const modalClose = document.getElementById("modal-close");
 
+  if (!data) {
+    if (treeNodes) {
+      treeNodes.innerHTML = `<p class="section-desc">Erro ao carregar <code>family-data.js</code>. Verifique se todos os arquivos do projeto foram publicados.</p>`;
+    }
+    return;
+  }
+
   let activeBranch = "all";
   let searchQuery = "";
+  let zoomScale = 1;
+  let highlightedPersonId = null;
+  const collapsedAncestors = new Set();
   let mapInstance = null;
   const markersById = {};
+
+  // Explicit pedigree topology (child -> father / mother)
+  const PEDIGREE_EDGES = {
+    evandro: ["socorro"],
+    socorro: ["cicero", "maria-carmo"],
+    cicero: ["manoel-augusto", "alexandrina"],
+    "maria-carmo": ["joao-caetano", "josefa-muniz"],
+    "manoel-augusto": ["augusto-ferreira", "francisca-espirito-santo"],
+    alexandrina: ["joaquim-leocadio", "josefa-leocadio"],
+    "joao-caetano": ["maria-josefa"],
+    "francisca-espirito-santo": ["jose-calorindo", "honoria-souza"],
+    "maria-josefa": ["pedro-flor", "maria-francisca-conc"]
+  };
+
+  // Fixed y-coordinates (in layout units) for clean hierarchical symmetry
+  const TREE_LAYOUT = [
+    { id: "evandro", col: 0, y: 390 },
+    { id: "socorro", col: 1, y: 390 },
+    { id: "cicero", col: 2, y: 205 },
+    { id: "josefa-irma", col: 2, y: 315, siblingOf: "cicero" },
+    { id: "maria-irma", col: 2, y: 405, siblingOf: "cicero" },
+    { id: "regina-irma", col: 2, y: 495, siblingOf: "cicero" },
+    { id: "maria-carmo", col: 2, y: 635 },
+    { id: "manoel-augusto", col: 3, y: 120 },
+    { id: "alexandrina", col: 3, y: 295 },
+    { id: "joao-caetano", col: 3, y: 585 },
+    { id: "josefa-muniz", col: 3, y: 700 },
+    { id: "augusto-ferreira", col: 4, y: 45 },
+    { id: "francisca-espirito-santo", col: 4, y: 165 },
+    { id: "joaquim-leocadio", col: 4, y: 280 },
+    { id: "josefa-leocadio", col: 4, y: 390 },
+    { id: "maria-josefa", col: 4, y: 585 },
+    { id: "jose-calorindo", col: 5, y: 105 },
+    { id: "honoria-souza", col: 5, y: 215 },
+    { id: "pedro-flor", col: 5, y: 530 },
+    { id: "maria-francisca-conc", col: 5, y: 640 }
+  ];
 
   function escapeHtml(str) {
     return String(str || "")
@@ -43,67 +94,212 @@
     return true;
   }
 
+  function isHiddenByCollapse(personId) {
+    // Walk down to check if any descendant collapsed its ancestors
+    for (const [childId, parentIds] of Object.entries(PEDIGREE_EDGES)) {
+      if (parentIds.includes(personId)) {
+        if (collapsedAncestors.has(childId) || isHiddenByCollapse(childId)) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  function getAncestorChain(personId, acc = new Set()) {
+    acc.add(personId);
+    (PEDIGREE_EDGES[personId] || []).forEach((pid) => getAncestorChain(pid, acc));
+    return acc;
+  }
+
+  function getDescendantChain(personId, acc = new Set()) {
+    acc.add(personId);
+    for (const [childId, parentIds] of Object.entries(PEDIGREE_EDGES)) {
+      if (parentIds.includes(personId)) getDescendantChain(childId, acc);
+    }
+    return acc;
+  }
+
   function renderDiagram() {
     const showSiblings = toggleSiblings.checked;
     const q = searchQuery.trim().toLowerCase();
 
-    const cols = [
-      { label: "1ª Geração", ids: ["evandro"] },
-      { label: "2ª Geração", ids: ["socorro"] },
-      {
-        label: "3ª Geração",
-        ids: showSiblings
-          ? ["cicero", "josefa-irma", "maria-irma", "regina-irma", "maria-carmo"]
-          : ["cicero", "maria-carmo"]
-      },
-      {
-        label: "4ª Geração (Bisavós)",
-        ids: ["manoel-augusto", "alexandrina", "joao-caetano", "josefa-muniz"]
-      },
-      {
-        label: "5ª Geração (Trisavós)",
-        ids: ["augusto-ferreira", "francisca-espirito-santo", "joaquim-leocadio", "josefa-leocadio", "maria-josefa"]
-      },
-      {
-        label: "6ª Geração (Tetravós)",
-        ids: ["jose-calorindo", "honoria-souza", "pedro-flor", "maria-francisca-conc"]
-      }
+    const CARD_W = 205;
+    const CARD_H = 82;
+    const COL_GAP = 62;
+    const STEP_X = CARD_W + COL_GAP;
+    const PAD_X = 16;
+    const TOP_OFFSET = 46;
+    const TOTAL_W = PAD_X * 2 + STEP_X * 5 + CARD_W + 24;
+    const TOTAL_H = 815;
+
+    treeCanvas.style.width = `${TOTAL_W}px`;
+    treeCanvas.style.height = `${TOTAL_H}px`;
+    treeNodes.style.width = `${TOTAL_W}px`;
+    treeNodes.style.height = `${TOTAL_H}px`;
+    treeLines.setAttribute("width", String(TOTAL_W));
+    treeLines.setAttribute("height", String(TOTAL_H));
+    treeLines.setAttribute("viewBox", `0 0 ${TOTAL_W} ${TOTAL_H}`);
+
+    const colTitles = [
+      "1ª Geração",
+      "2ª Geração",
+      "3ª · Avós",
+      "4ª · Bisavós",
+      "5ª · Trisavós",
+      "6ª · Tetravós"
     ];
 
-    diagramContainer.innerHTML = cols
-      .map((col, colIdx) => {
-        const nodesHtml = col.ids
-          .map((id) => {
-            const p = data.people.find((item) => item.id === id);
-            if (!p) return "";
-            const ok = matchesFilter(p, q, showSiblings);
-            return `
-              <button type="button" class="diag-node branch-${escapeHtml(p.branch)} ${p.isSibling ? "is-sibling" : ""} ${ok ? "" : "is-dimmed"}" data-person-id="${escapeHtml(p.id)}">
-                <strong>${escapeHtml(p.name)}</strong>
-                <small>${escapeHtml(p.role)} · ${escapeHtml(p.dates)}</small>
-              </button>
-            `;
-          })
-          .join("");
+    const visibleNodes = new Map();
+    TREE_LAYOUT.forEach((slot) => {
+      const p = data.people.find((item) => item.id === slot.id);
+      if (!p) return;
+      if (slot.siblingOf && !showSiblings) return;
+      if (isHiddenByCollapse(slot.id)) return;
+      visibleNodes.set(slot.id, {
+        ...slot,
+        person: p,
+        x: PAD_X + slot.col * STEP_X,
+        y: TOP_OFFSET + slot.y
+      });
+    });
 
-        const extraHint =
-          colIdx === 4
-            ? `<div class="diag-spacer">Pai de João Caetano não declarado em registro</div>`
-            : "";
+    const activeChain = highlightedPersonId
+      ? new Set([
+          ...getAncestorChain(highlightedPersonId),
+          ...getDescendantChain(highlightedPersonId)
+        ])
+      : null;
 
-        return `
-          <div class="diag-col">
-            <div class="diag-col-label">${escapeHtml(col.label)}</div>
-            ${nodesHtml}
-            ${extraHint}
-          </div>
-        `;
+    // Column Headers
+    let nodesHtml = colTitles
+      .map((label, idx) => {
+        const x = PAD_X + idx * STEP_X;
+        return `<div class="tree-col-title" style="left:${x}px;width:${CARD_W}px;">${escapeHtml(label)}</div>`;
       })
       .join("");
 
-    diagramContainer.querySelectorAll(".diag-node").forEach((btn) => {
-      btn.addEventListener("click", () => openPersonModal(btn.dataset.personId));
+    // Render Nodes
+    visibleNodes.forEach((node) => {
+      const p = node.person;
+      const filterMatch = matchesFilter(p, q, showSiblings);
+      const chainMatch = !activeChain || activeChain.has(p.id);
+      const dimmed = !filterMatch || !chainMatch;
+      const isHighlight = activeChain && activeChain.has(p.id);
+      const hasParents = (PEDIGREE_EDGES[p.id] || []).length > 0;
+      const isCollapsed = collapsedAncestors.has(p.id);
+
+      const toggleBtn = hasParents
+        ? `<button type="button" class="node-toggle" data-toggle-id="${escapeHtml(p.id)}" title="${
+            isCollapsed ? "Expandir antepassados" : "Recolher antepassados"
+          }" aria-label="${isCollapsed ? "Expandir antepassados" : "Recolher antepassados"}">${
+            isCollapsed ? "+" : "−"
+          }</button>`
+        : "";
+
+      nodesHtml += `
+        <div class="tree-node branch-${escapeHtml(p.branch)} ${p.isSibling ? "is-sibling" : ""} ${
+        dimmed ? "is-dimmed" : ""
+      } ${isHighlight ? "is-highlighted" : ""}" style="left:${node.x}px;top:${node.y}px;width:${CARD_W}px;min-height:${CARD_H}px;" data-person-id="${escapeHtml(
+        p.id
+      )}" role="button" tabindex="0">
+          <div class="tree-node-head">
+            <span class="tree-node-role">${escapeHtml(p.role)}</span>
+            <span class="fs-id">${escapeHtml(p.fsId)}</span>
+          </div>
+          <strong>${escapeHtml(p.name)}</strong>
+          <small>${escapeHtml(p.dates)}</small>
+          ${toggleBtn}
+        </div>
+      `;
     });
+
+    // Marriage badge between Manoel and Alexandrina
+    if (visibleNodes.has("manoel-augusto") && visibleNodes.has("alexandrina")) {
+      const m = visibleNodes.get("manoel-augusto");
+      const a = visibleNodes.get("alexandrina");
+      const midY = (m.y + a.y + CARD_H) / 2 - 11;
+      nodesHtml += `<div class="marriage-pill" style="left:${m.x + 18}px;top:${midY}px;">Casamento: 02/04/1934 · Água Preta</div>`;
+    }
+
+    treeNodes.innerHTML = nodesHtml;
+
+    // Draw SVG Bezier Curves
+    let pathsHtml = "";
+    Object.entries(PEDIGREE_EDGES).forEach(([childId, parentIds]) => {
+      const child = visibleNodes.get(childId);
+      if (!child) return;
+      const startX = child.x + CARD_W;
+      const startY = child.y + CARD_H / 2;
+
+      parentIds.forEach((parentId) => {
+        const parent = visibleNodes.get(parentId);
+        if (!parent) return;
+        const endX = parent.x;
+        const endY = parent.y + CARD_H / 2;
+        const ctrlOffset = (endX - startX) * 0.5;
+        const highlighted = activeChain && activeChain.has(childId) && activeChain.has(parentId);
+        const dimmed = activeChain && !highlighted;
+        pathsHtml += `<path class="tree-link-path ${highlighted ? "is-highlighted" : ""} ${
+          dimmed ? "is-dimmed" : ""
+        }" d="M ${startX} ${startY} C ${startX + ctrlOffset} ${startY}, ${endX - ctrlOffset} ${endY}, ${endX} ${endY}" />`;
+      });
+    });
+
+    // Dashed sibling links from Manoel & Alexandrina to Cícero's 3 sisters
+    if (showSiblings && visibleNodes.has("manoel-augusto")) {
+      const manoel = visibleNodes.get("manoel-augusto");
+      ["josefa-irma", "maria-irma", "regina-irma"].forEach((sibId) => {
+        const sib = visibleNodes.get(sibId);
+        if (!sib) return;
+        const sx = sib.x + CARD_W;
+        const sy = sib.y + CARD_H / 2;
+        const ex = manoel.x;
+        const ey = manoel.y + CARD_H / 2;
+        const ctrl = (ex - sx) * 0.5;
+        pathsHtml += `<path class="tree-link-path is-sibling-link" d="M ${sx} ${sy} C ${sx + ctrl} ${sy}, ${
+          ex - ctrl
+        } ${ey}, ${ex} ${ey}" />`;
+      });
+    }
+
+    treeLines.innerHTML = pathsHtml;
+
+    // Bind events
+    treeNodes.querySelectorAll(".tree-node").forEach((el) => {
+      const pid = el.dataset.personId;
+      el.addEventListener("click", (ev) => {
+        if (ev.target.closest(".node-toggle")) return;
+        highlightedPersonId = pid;
+        renderDiagram();
+        openPersonModal(pid);
+      });
+      el.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter" || ev.key === " ") {
+          ev.preventDefault();
+          highlightedPersonId = pid;
+          renderDiagram();
+          openPersonModal(pid);
+        }
+      });
+    });
+
+    treeNodes.querySelectorAll(".node-toggle").forEach((btn) => {
+      btn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        const tid = btn.dataset.toggleId;
+        if (collapsedAncestors.has(tid)) collapsedAncestors.delete(tid);
+        else collapsedAncestors.add(tid);
+        renderDiagram();
+      });
+    });
+
+    applyZoom();
+  }
+
+  function applyZoom() {
+    treeCanvas.style.transform = `scale(${zoomScale})`;
+    zoomResetBtn.textContent = `${Math.round(zoomScale * 100)}%`;
   }
 
   function renderTree() {
@@ -196,6 +392,8 @@
 
   function closeModal() {
     modal.hidden = true;
+    highlightedPersonId = null;
+    renderDiagram();
   }
 
   function renderStories() {
@@ -294,7 +492,7 @@
       marker.bindPopup(`
         <div style="max-width:260px;font-family:inherit;">
           <strong>${escapeHtml(pl.name)}</strong><br/>
-          <small style="color:#655b50;">${escapeHtml(pl.precision)}</small>
+          <small style="color:#4b5563;">${escapeHtml(pl.precision)}</small>
           <p style="margin:6px 0;font-size:13px;">${escapeHtml(pl.summary)}</p>
           <div>${peopleBtns}</div>
         </div>
@@ -336,6 +534,22 @@
     viewDiagramBtn.classList.remove("active");
     diagramWrap.hidden = true;
     treeContainer.hidden = false;
+  });
+
+  zoomInBtn.addEventListener("click", () => {
+    zoomScale = Math.min(1.35, +(zoomScale + 0.12).toFixed(2));
+    applyZoom();
+  });
+
+  zoomOutBtn.addEventListener("click", () => {
+    zoomScale = Math.max(0.6, +(zoomScale - 0.12).toFixed(2));
+    applyZoom();
+  });
+
+  zoomResetBtn.addEventListener("click", () => {
+    zoomScale = 1;
+    applyZoom();
+    if (treeStage) treeStage.scrollTo({ left: 0, top: 0, behavior: "smooth" });
   });
 
   searchInput.addEventListener("input", (e) => {
