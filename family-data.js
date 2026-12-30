@@ -118,7 +118,7 @@ window.FAMILY_DATA = {
       places: "Nasceu em Maraial–PE · Faleceu em Palmares–PE",
       occupation: "Morou na Rua Ozório de Almeida, Santo Onofre, Palmares–PE; solteira",
       parents: ["Manoel Augusto Ferreira", "Alexandrina Maria da Conceição"],
-      bio: "Filha mais velha conhecida do casamento de Manoel e Alexandrina, nascida quase um ano após o casamento dos pais em Sertãozinho de Baixo. Faleceu no Hospital Regional dos Palmares aos 78 anos.",
+      bio: "Filha mais velha conhecida do casamento de Manoel e Alexandrina, nascida quase um ano após o casamento dos pais em Sertãozinho de Baixo. Faleceu no Hospital Regional dos Palmares aos 78 anos; o assento registra que deixou bens e filhos (declarante: Quitéria Ferreira da Silva).",
       sources: [
         { label: "Óbito em Palmares (2013)", url: "https://www.familysearch.org/ark:/61903/1:1:65YD-HMVB?lang=pt" }
       ]
@@ -172,7 +172,7 @@ window.FAMILY_DATA = {
       occupation: "Jornaleiro (1934) e agricultor (1944); não alfabetizado (assinou a rogo)",
       parents: ["Augusto Ferreira dos Santos", "Francisca Maria do Espírito Santo"],
       spouse: "Alexandrina Maria da Conceição (cas. 02/04/1934)",
-      bio: "Trabalhou como jornaleiro (trabalhador rural pago por dia de serviço) no Sítio Mumbuca e como agricultor no Engenho Laranjeiras antes de se mudar para Palmares, onde faleceu em 1980 na Rua Agamenon Magalhães, nº 96. Em 1932 declarou o óbito da mãe Francisca, citando seus 6 irmãos no Engenho Buenos Ayres.",
+      bio: "Trabalhou como jornaleiro (trabalhador rural pago por dia de serviço) no Sítio Mumbuca e como agricultor no Engenho Laranjeiras antes de se mudar para Palmares, onde faleceu em 1980 na Rua Agamenon Magalhães, nº 96. Em 1932 declarou o óbito da mãe Francisca, citando seus 6 irmãos no Engenho Buenos Ayres — entre eles José Augusto Ferreira (que declarou o óbito de Manoel em 1980 e do cunhado José Leocádio em 1977) e Levino Augusto Ferreira (pai de Dulcelene, falecida em 1951 no Sítio São Pedro).",
       sources: [
         { label: "Casamento (1934)", url: "https://www.familysearch.org/ark:/61903/3:1:S3HY-DYC9-HJL?view=index&personArk=%2Fark%3A%2F61903%2F1%3A1%3AX9TT-MBHK&action=view&cc=2016195&lang=pt" },
         { label: "Óbito (1980)", url: "https://www.familysearch.org/ark:/61903/3:1:S3HT-6LJ9-66W?view=fullText&keywords=Manoel+Augusto+Ferreira&lang=pt" }
@@ -281,7 +281,7 @@ window.FAMILY_DATA = {
       places: "Engenho Laranjeiras / Sertãozinho de Baixo, Água Preta–PE",
       occupation: "Morador de engenho na região de Sertãozinho",
       spouse: "Josefa Maria da Conceição (anteriormente unido a Felismina Maria da Conceição)",
-      bio: "Documentado em pelo menos oito registros paroquiais e civis na Capela de Sertãozinho e no Engenho Laranjeiras entre 1897 e 1939. Já havia falecido quando a filha Adalgisa casou em novembro de 1939.",
+      bio: "Documentado em múltiplos registros paroquiais e civis na Capela de Sertãozinho e no Engenho Laranjeiras entre 1897 e 1939 (incluindo os filhos de uma união anterior com Felismina Maria da Conceição: Francisca Felisbina, Rozenda, José Leocádio, Quitéria e Francisco Leocádio). Seu filho José Leocádio (1902–1977) viveu até a década de 1970 em Palmares, onde teve o óbito declarado pelo cunhado José Augusto Ferreira. Joaquim Leocádio já havia falecido quando a filha Adalgisa casou em novembro de 1939.",
       sources: [
         { label: "Batismo da filha Genuína (1917)", url: "https://www.familysearch.org/ark:/61903/3:1:S3HT-DT47-K9L?view=fullText&lang=pt" },
         { label: "Casamento da filha Adalgisa (1939)", url: "https://www.familysearch.org/ark:/61903/3:1:S3HY-DYCS-S7C?view=fullText&lang=pt" }
@@ -367,7 +367,7 @@ window.FAMILY_DATA = {
       places: "Região de Engenho Batateira / Maraial / Belém de Maria, PE",
       occupation: "Antepassado mais antigo da linha Muniz",
       spouse: "Maria Francisca da Conceição",
-      bio: "Citado como avô materno no registro tardio de nascimento de João Caetano Muniz (1972). Registros da mesma região de Batateira apontam possíveis parentes ou homônimos ligados ao sobrenome Flôr da Silva.",
+      bio: "Citado como avô materno no registro tardio de nascimento de João Caetano Muniz (1972). Registros da região de Batateira, Altinho, Belém de Maria e Palmares mostram filhos de um Pedro Flôr da Silva — entre eles Amaro Flôr da Silva (nascido em 12/05/1910 e declarado natural da Paraíba ao casar em Palmares em 1945) — indicando possível origem ou passagem da família pela Paraíba.",
       sources: [
         { label: "Registro de João Caetano (1972)", url: "https://www.familysearch.org/ark:/61903/3:1:3Q9M-CSN9-R97S-J?view=fullText&keywords=Jo%C3%A3o+Caetano+Muniz&lang=pt" }
       ]
