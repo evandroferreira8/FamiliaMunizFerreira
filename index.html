@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Família Muniz Ferreira — Árvore, Histórias e Mapa na Mata Sul de Pernambuco</title>
+  <meta name="description" content="Site interativo da linhagem materna da Família Muniz Ferreira: árvore genealógica até a 6ª geração, perfil histórico dos antepassados, mapa na Zona da Mata Sul de Pernambuco e metodologia de pesquisa." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+  </div>
+  <header class="hero">
+    <div class="hero-inner container">
+      <span class="badge-top">Zona da Mata Sul · Pernambuco · 1850–2017</span>
+      <h1>Família Muniz Ferreira</h1>
+      <p class="hero-sub">
+        Das capelas e engenhos de <strong>Água Preta</strong>, <strong>Sertãozinho de Baixo</strong> e <strong>Maraial</strong> até <strong>Palmares</strong>:
+        uma viagem interativa por seis gerações documentadas em certidões civis e livros paroquiais.
+      </p>
+      <div class="hero-stats" id="hero-stats">
+        <div class="stat-card">
+          <strong id="stat-people">14</strong>
+          <span>Pessoas mapeadas</span>
+        </div>
+        <div class="stat-card">
+          <strong>6</strong>
+          <span>Gerações</span>
+        </div>
+        <div class="stat-card">
+          <strong>9</strong>
+          <span>Documentos lidos</span>
+        </div>
+        <div class="stat-card">
+          <strong>c. 1850</strong>
+          <span>Registro mais antigo</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="sticky-nav" aria-label="Navegação principal">
+    <div class="container nav-inner">
+      <a href="#arvore" class="nav-pill active" data-section="arvore">Árvore Interativa</a>
+      <a href="#perfis" class="nav-pill" data-section="perfis">Quem Eram</a>
+      <a href="#mapa" class="nav-pill" data-section="mapa">Mapa de Origem</a>
+      <a href="#linha-tempo" class="nav-pill" data-section="linha-tempo">Linha do Tempo</a>
+      <a href="#pesquisa" class="nav-pill" data-section="pesquisa">Como Foi Pesquisado</a>
+    </div>
+  </nav>
+
+  <main class="container main-content">
+    <!-- SEÇÃO 1: ÁRVORE INTERATIVA -->
+    <section id="arvore" class="section-block">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Gerações 1 a 6</span>
+          <h2>Árvore Genealógica Materna</h2>
+          <p class="section-desc">Toque em qualquer pessoa para abrir a história, profissão, laços familiares e os documentos originais de cada antepassado.</p>
+        </div>
+        <div class="view-switch" role="group" aria-label="Modo de visualização da árvore">
+          <button type="button" class="chip active" id="view-diagram-btn">Diagrama em Árvore</button>
+          <button type="button" class="chip" id="view-cards-btn">Lista por Geração</button>
+        </div>
+        <div class="tree-controls">
+          <input type="search" id="tree-search" class="search-input" placeholder="Buscar por nome ou lugar..." aria-label="Buscar pessoa ou lugar" />
+          <div class="filter-pills" role="group" aria-label="Filtrar ramo">
+            <button type="button" class="chip active" data-branch="all">Todos os ramos</button>
+            <button type="button" class="chip" data-branch="ferreira">Ferreira / Calorindo</button>
+            <button type="button" class="chip" data-branch="leocadio">Leocádio / Conceição</button>
+            <button type="button" class="chip" data-branch="muniz">Muniz / Flôr da Silva</button>
+          </div>
+          <label class="toggle-label">
+            <input type="checkbox" id="toggle-siblings" checked />
+            <span>Mostrar irmãs de Cícero</span>
+          </label>
+        </div>
+      </div>
+
+      <div id="tree-diagram-wrap" class="tree-diagram-wrap">
+        <div class="diagram-hint">Arraste ou deslize para o lado para explorar todas as 6 gerações conectadas.</div>
+        <div id="tree-diagram" class="tree-diagram"></div>
+      </div>
+
+      <div id="tree-generations" class="tree-generations" hidden aria-live="polite"></div>
+    </section>
+
+    <!-- SEÇÃO 2: QUEM ERAM E COMO VIVIAM -->
+    <section id="perfis" class="section-block">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">História Social</span>
+          <h2>Quem eram essas pessoas e como viviam</h2>
+          <p class="section-desc">O que as certidões de cartório e livros paroquiais revelam sobre o cotidiano, os ofícios e as mudanças da família entre a lavoura canavieira e a cidade.</p>
+        </div>
+      </div>
+
+      <div class="story-grid" id="story-grid"></div>
+    </section>
+
+    <!-- SEÇÃO 3: MAPA INTERATIVO -->
+    <section id="mapa" class="section-block">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Geografia da Memória</span>
+          <h2>Onde a família viveu na Zona da Mata Sul</h2>
+          <p class="section-desc">
+            Os registros giram em torno de um corredor de cerca de 30 km entre <strong>Maraial</strong>, <strong>Sertãozinho de Baixo</strong>, <strong>Água Preta</strong> e <strong>Palmares</strong>.
+            <em>Nota: sedes municipais e o povoado de Sertãozinho têm localização precisa; antigos engenhos e sítios rurais aparecem marcados na área aproximada do município/distrito.</em>
+          </p>
+        </div>
+      </div>
+
+      <div class="map-layout">
+        <div id="family-map" class="map-canvas" role="region" aria-label="Mapa dos locais da família em Pernambuco"></div>
+        <aside class="map-sidebar" id="map-places-list"></aside>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 4: LINHA DO TEMPO -->
+    <section id="linha-tempo" class="section-block">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">1850 a 2017</span>
+          <h2>Linha do Tempo Documentada</h2>
+          <p class="section-desc">Marcos reais extraídos de casamentos, batismos, registros de nascimento e óbitos lidos em imagens originais.</p>
+        </div>
+      </div>
+      <div class="timeline" id="timeline-list"></div>
+    </section>
+
+    <!-- SEÇÃO 5: SOBRE A PESQUISA -->
+    <section id="pesquisa" class="section-block">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Metodologia e Transparência</span>
+          <h2>Como e onde esta pesquisa foi feita</h2>
+          <p class="section-desc">Registro transparente dos acervos, ferramentas digitais, fontes primárias verificadas e pistas que ainda aguardam confirmação.</p>
+        </div>
+      </div>
+
+      <div class="research-grid" id="research-cards"></div>
+
+      <div class="sources-box">
+        <h3>Acervo de documentos primários conferidos</h3>
+        <p class="sources-note">Todos os assentos abaixo foram lidos diretamente nas imagens digitalizadas (e não apenas em transcrições automáticas de OCR).</p>
+        <div class="table-wrap">
+          <table class="sources-table">
+            <thead>
+              <tr>
+                <th>Ano</th>
+                <th>Documento</th>
+                <th>Pessoas envolvidas</th>
+                <th>Local</th>
+                <th>Referência / Link</th>
+              </tr>
+            </thead>
+            <tbody id="sources-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        <strong>Projeto Família Muniz Ferreira</strong> · Pesquisa genealógica materna iniciada em dezembro de 2026.
+        Dados sensíveis de pessoas vivas (CPF, RG e datas completas) foram omitidos por privacidade.
+      </p>
+      <p class="footer-links">
+        <a href="https://github.com/evandroferreira8/FamiliaMunizFerreira" target="_blank" rel="noopener">Repositório no GitHub</a>
+        <span>·</span>
+        <a href="https://github.com/jotage0410/genealogia-brasil" target="_blank" rel="noopener">Metodologia: genealogia-brasil</a>
+        <span>·</span>
+        <a href="https://www.familysearch.org/pt/tree/pedigree/landscape/GFW1-WWC" target="_blank" rel="noopener">Árvore no FamilySearch</a>
+      </p>
+    </div>
+  </footer>
+
+  <!-- MODAL DE DETALHES DA PESSOA -->
+  <div id="person-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-name">
+    <div class="modal-card">
+      <button type="button" class="modal-close" id="modal-close" aria-label="Fechar janela">&times;</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="data/family.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
