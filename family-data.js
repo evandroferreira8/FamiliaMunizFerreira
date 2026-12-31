@@ -38,7 +38,7 @@ window.FAMILY_DATA = {
       places: "Maraial / Palmares, PE",
       occupation: "Registro civil no 2º Distrito de Palmares–PE",
       parentIds: ["cicero", "maria-carmo"],
-      bio: "Sua certidão de nascimento (Cartório do 2º Distrito de Palmares) trouxe o nome da avó materna Josefa Maria da Conceição, revelando a tradição de registros pela linha materna no ramo Muniz.",
+      bio: "É na geração dela que os sobrenomes 'Muniz' e 'Ferreira' se unem pela primeira vez: 'Ferreira' veio do pai Cícero Augusto Ferreira e 'Muniz' veio da mãe Maria do Carmo Muniz. Sua certidão de nascimento (Cartório do 2º Distrito de Palmares) trouxe o nome da avó materna Josefa Maria da Conceição, mantendo em aberto o avô materno João Caetano Muniz até a busca posterior.",
       sources: [
         { label: "Ficha no FamilySearch", url: "https://www.familysearch.org/pt/tree/person/details/GFW1-ZVK" }
       ]
@@ -76,7 +76,8 @@ window.FAMILY_DATA = {
       occupation: "Guardiã da memória viva do ramo Muniz",
       parentIds: ["joao-caetano", "josefa-muniz"],
       partnerIds: ["cicero"],
-      bio: "A identificação de seus pais (João Caetano Muniz e Josefa Maria da Conceição) permitiu subir mais duas gerações em Maraial até os tetravós Pedro Flôr da Silva e Maria Francisca da Conceição.",
+      siblingIds: ["irene-muniz"],
+      bio: "A identificação de seus pais (João Caetano Muniz e Josefa Maria da Conceição) e a confirmação de sua irmã Irene Muniz (1944–1992) permitiram subir mais duas gerações em Maraial até os tetravós Pedro Flôr da Silva e Maria Francisca da Conceição.",
       sources: [
         { label: "Ficha PV4Q-NG2", url: "https://www.familysearch.org/pt/tree/person/details/PV4Q-NG2" }
       ]
@@ -158,6 +159,25 @@ window.FAMILY_DATA = {
       ]
     },
     {
+      id: "irene-muniz",
+      fsId: "Termo 661 · 1992",
+      name: "Irene Muniz",
+      generation: 3,
+      branch: "muniz",
+      isSibling: true,
+      siblingOf: "maria-carmo",
+      role: "Tia-avó (irmã de Maria do Carmo)",
+      living: false,
+      dates: "28/06/1944 – 09/06/1992",
+      places: "Maraial → Sertãozinho de Cima, Maraial–PE",
+      occupation: "Solteira, sem filhos; irmã de Maria do Carmo Muniz",
+      parentIds: ["joao-caetano", "josefa-muniz"],
+      bio: "Nascida em 28/06/1944 em Maraial (reg. nº 5.731, fls. 29) e falecida em 09/06/1992 em Sertãozinho de Cima aos 48 anos. Sua certidão de óbito comprova integralmente a filiação como filha de João Caetano Muniz e Josefa da Conceição (ambos já falecidos), tendo como declarante Manoel Caetano Muniz.",
+      sources: [
+        { label: "Óbito em Sertãozinho (1992)", url: "https://www.familysearch.org/ark:/61903/3:1:S3HY-6XBW-BV4?view=fullText&lang=pt" }
+      ]
+    },
+    {
       id: "manoel-augusto",
       fsId: "PV4Q-LWG",
       name: "Manoel Augusto Ferreira",
@@ -210,9 +230,10 @@ window.FAMILY_DATA = {
       occupation: "Trabalhador rural aposentado; não alfabetizado",
       parentIds: ["maria-josefa"],
       partnerIds: ["josefa-muniz"],
-      bio: "Nasceu em 25/08/1907 no Engenho Batateira e fez seu registro tardio de nascimento em novembro de 1972, preservando os nomes dos avós maternos. No índice automático de seu óbito (1983), seu nome havia sido lido erroneamente como 'Caciano', mas o manuscrito original confirma claramente 'João Caetano Muniz'.",
+      bio: "Nasceu em 25/08/1907 no Engenho Batateira e fez seu registro tardio em novembro de 1972 sem nome paterno declarado — apesar de sua mãe (Maria Josefa da Conceição) e avós (Pedro Flôr da Silva e Maria Francisca) não assinarem 'Muniz'. Em 26/12/1976, em Maraial, o próprio João Caetano Muniz declarou o óbito de Antonio Caetano Muniz (c. 1916–1976), também filho natural sem pai declarado usando o mesmo composto 'Caetano Muniz'. Já o batismo de 1902 em Palmares cujo OCR lia 'João Caetano Munez' foi corrigido visualmente como 'Jozé Caetano Muniz' (homônimo ou parente próximo).",
       sources: [
         { label: "Registro Tardio de Nascimento (1972)", url: "https://www.familysearch.org/ark:/61903/3:1:3Q9M-CSN9-R97S-J?view=fullText&keywords=Jo%C3%A3o+Caetano+Muniz&lang=pt" },
+        { label: "Óbito de Antonio Caetano Muniz (decl. 1976)", url: "https://www.familysearch.org/ark:/61903/3:1:S3HY-6X1F-TW?view=fullText&lang=pt" },
         { label: "Óbito em Sertãozinho (1983)", url: "https://www.familysearch.org/ark:/61903/1:1:65V8-Y9CC?lang=pt" }
       ]
     },
@@ -536,9 +557,10 @@ window.FAMILY_DATA = {
       places: "Região de Sertãozinho / Água Preta, PE",
       occupation: "Também grafado Augusto Ferreira da Silva (1980)",
       partnerIds: ["francisca-espirito-santo"],
-      bio: "Pai de Manoel Augusto Ferreira no casamento de 1934 ('dos Santos') e no óbito de 1980 ('da Silva'). Sem matrimônio civil com Francisca.",
+      bio: "Pai de Manoel Augusto Ferreira no casamento de 1934 ('dos Santos') e no óbito de 1980 ('da Silva'). A leitura integral do livro de casamentos de Água Preta (1901–1916) confirmou que não há matrimônio seu com Francisca. Na mesma Capela de Sertãozinho (19/02/1905), aparece o casamento de José Ferreira dos Santos, filho de Manoel Ferreira dos Santos e Calorinda Maria da Conceição — pista quente que une os sobrenomes 'Ferreira dos Santos' e 'Calorinda' na mesma geração/localidade, ainda sob verificação documental.",
       sources: [
-        { label: "Ficha PV4Q-KSR", url: "https://www.familysearch.org/pt/tree/person/details/PV4Q-KSR" }
+        { label: "Ficha PV4Q-KSR", url: "https://www.familysearch.org/pt/tree/person/details/PV4Q-KSR" },
+        { label: "Pista: Sertãozinho 1905 (Manoel + Calorinda)", url: "https://www.familysearch.org/ark:/61903/3:1:S3HT-DWT7-YYK?view=fullText&lang=pt" }
       ]
     },
     {
@@ -571,7 +593,7 @@ window.FAMILY_DATA = {
       places: "Eng. Laranjeiras / Sertãozinho de Baixo, Água Preta–PE",
       occupation: "Morador de engenho na região de Sertãozinho",
       partnerIds: ["josefa-leocadio", "felismina"],
-      bio: "Documentado entre 1897 e 1939 na Capela de Sertãozinho e no Engenho Laranjeiras. Teve 5 filhos com Felismina Maria da Conceição e 4 com Josefa Maria da Conceição (entre eles Alexandrina).",
+      bio: "Documentado entre 1897 e 1939 na Capela de Sertãozinho e no Engenho Laranjeiras. Teve 5 filhos com Felismina Maria da Conceição e 4 com Josefa Maria da Conceição (entre eles Alexandrina). No Recenseamento Federal de 1920 em Água Preta figura também o homônimo/possível parente '#70 Leocadio Gonçalves da Silva'.",
       sources: [
         { label: "Batismo da filha Genuína (1917)", url: "https://www.familysearch.org/ark:/61903/3:1:S3HT-DT47-K9L?view=fullText&lang=pt" }
       ]
@@ -642,7 +664,7 @@ window.FAMILY_DATA = {
       places: "Região de Sertãozinho / Água Preta, PE",
       occupation: "Antepassado mais antigo da linha Ferreira/Calorindo",
       partnerIds: ["honoria-souza"],
-      bio: "Seu sobrenome manuscrito foi confundido pelo OCR como 'Calerendo', mas a ampliação da imagem original de 1932 confirmou claramente 'José Calorindo'.",
+      bio: "Seu sobrenome manuscrito foi confundido pelo OCR como 'Calerendo', mas a ampliação da imagem original de 1932 confirmou claramente 'José Calorindo'. O raro nome 'Calorindo/Calorinda' também aparece em Água Preta/Batateira em 1905–1907 com Calorinda Maria da Conceição (mãe de José Ferreira dos Santos e madrinha no Engenho Batateira em 03/10/1907). Não figura como proprietário rural no Recenseamento de 1920.",
       sources: [
         { label: "Óbito da filha Francisca (1932)", url: "https://www.familysearch.org/ark:/61903/3:1:S3HY-DYC9-XMH?view=fullText&keywords=Augusto+Ferreira%2CFrancisca&lang=pt" }
       ]
@@ -676,7 +698,7 @@ window.FAMILY_DATA = {
       places: "Eng. Batateira / Maraial / Belém de Maria, PE (pista PB)",
       occupation: "Antepassado mais antigo da linha Muniz",
       partnerIds: ["maria-francisca-conc"],
-      bio: "Citado como avô materno no registro de 1972 de João Caetano Muniz. Na região aparecem filhos ligados a um Pedro Flôr da Silva (como Amaro Flôr da Silva, nascido em 12/05/1910 na Paraíba), e na Paraíba surgiram registros em Mamanguape (1893) e Areia (1898), ainda em investigação.",
+      bio: "Citado como avô materno no registro de 1972 de João Caetano Muniz. No Recenseamento de 1920 da Paraíba (332 páginas), não constam proprietários rurais 'Flor da Silva', coerente com perfil de trabalhador/foreiro. Surgem ainda Amaro Flôr da Silva (nasc. 12/05/1910 na PB) e um homônimo/parente em Areia–PB (1898), filho de José Flor de Lyra e Maria Francisca da Conceição.",
       sources: [
         { label: "Registro de João Caetano (1972)", url: "https://www.familysearch.org/ark:/61903/3:1:3Q9M-CSN9-R97S-J?view=fullText&keywords=Jo%C3%A3o+Caetano+Muniz&lang=pt" }
       ]
@@ -702,14 +724,20 @@ window.FAMILY_DATA = {
 
   stories: [
     {
-      icon: "🌾",
-      title: "O que significava ser 'jornaleiro'",
-      text: "No casamento de 1934, Manoel Augusto Ferreira aparece como 'jornaleiro'. Na época e na Zona da Mata rural, isso significava trabalhador diarista contratado por 'jornada' (dia de serviço) nos sítios e engenhos de cana-de-açúcar."
+      icon: "🏷️",
+      featured: true,
+      title: "Por que 'Muniz Ferreira' só se junta perto da sua geração?",
+      text: "A união de 'Muniz Ferreira' nasce na 2ª geração, com Maria do Socorro Muniz Ferreira: 'Ferreira' vem do pai Cícero Augusto Ferreira ← Manoel Augusto Ferreira ← Augusto Ferreira dos Santos; e 'Muniz' vem da mãe Maria do Carmo Muniz ← João Caetano Muniz. Antes do século XX, era comum as mulheres usarem apenas nomes devocionais ('Maria da Conceição', 'Maria do Espírito Santo') sem transmitir o sobrenome paterno, e alcunhas antigas como 'José Calorindo' não seguiam para os netos. O grande enigma recém-descoberto está no ramo Muniz: João Caetano Muniz nasceu em 1907 com mãe 'Maria Josefa da Conceição' e avós 'Pedro Flôr da Silva' — nenhum assinava Muniz! Mas achamos em Maraial o óbito de Antonio Caetano Muniz (1916–1976, declarado por João Caetano), também filho natural sem pai declarado usando 'Caetano Muniz', além de possíveis irmãos em Catende (Amélia Maria Muniz, 1912; Francisco Caetano Muniz, 1918) e o núcleo antigo 'Caetano Muniz de Souza' em Sertãozinho (1905) e Belém de Maria (1913)."
     },
     {
-      icon: "🏚️",
-      title: "Vida nos engenhos e capelas",
-      text: "Entre 1897 e 1951, a família circulou entre propriedades rurais próximas — Engenho Buenos Ayres, Engenho Laranjeiras, Sítio Mumbuca, Engenho Batateira, Sítio Elisbão e Sítio São Pedro — batizando e casando na Capela de Sertãozinho."
+      icon: "🌾",
+      title: "O que significava ser 'jornaleiro' no Engenho Buenos Ayres",
+      text: "No casamento de 1934, Manoel Augusto Ferreira aparece como 'jornaleiro' — trabalhador rural pago por 'jornada' (diária). O Recenseamento Federal de 1920 mostra que o Engenho Buenos Ayres, em Água Preta, pertencia a Manoel Marques (#169), confirmando que seus antepassados viviam e criavam filhos como moradores e diaristas nessas terras açucareiras."
+    },
+    {
+      icon: "⛪",
+      title: "Capela de Sertãozinho: a pista que une Ferreira e Calorinda",
+      text: "Nos livros da Capela de Sertãozinho (Água Preta) de 19/02/1905 e 03/10/1907 (Batateira), encontramos Manoel Ferreira dos Santos casado com Calorinda Maria da Conceição — além de Caetano Muniz de Souza na mesma folha. Embora ainda falte o elo documental exato, a presença simultânea dos sobrenomes 'Ferreira dos Santos', 'Calorinda' e 'Caetano Muniz' no mesmo povoado explica a proximidade das famílias."
     },
     {
       icon: "✍️",
@@ -718,13 +746,13 @@ window.FAMILY_DATA = {
     },
     {
       icon: "🤝",
-      title: "Laços mantidos na cidade (1977–1980)",
-      text: "Os dois lados seguiram próximos após a saída da zona rural: em 1977, José Augusto Ferreira (irmão de Manoel) declarou em Palmares o óbito do cunhado José Leocádio da Silva (meio-irmão de Alexandrina), e em 1980 declarou o de Manoel."
+      title: "Laços mantidos na cidade (1976–1980)",
+      text: "Os laços seguiram fortes na vida adulta: em 1976, João Caetano Muniz declarou o óbito de Antonio Caetano Muniz em Maraial; em 1977, José Augusto Ferreira (irmão de Manoel) declarou em Palmares o óbito do cunhado José Leocádio da Silva, e em 1980 declarou o de Manoel."
     },
     {
       icon: "🗺️",
-      title: "Água Preta, Maraial e a pista da Paraíba",
-      text: "Sertãozinho de Baixo pertencia a Água Preta até 1938, quando passou para Maraial (Decreto-Lei nº 235). Já no ramo Muniz, surgiram conexões com Catende e uma possível origem ou passagem de Pedro Flôr da Silva pela Paraíba."
+      title: "Água Preta, Maraial, Catende e a pista da Paraíba",
+      text: "Sertãozinho de Baixo pertencia a Água Preta até 1938, quando passou para Maraial (Decreto-Lei nº 235). No ramo Muniz, os registros conectam Batateira/Catende a uma possível origem ou passagem anterior de Pedro Flôr da Silva pela Paraíba (Mamanguape 1893 e Brejo Paraibano)."
     }
   ],
 
@@ -735,8 +763,8 @@ window.FAMILY_DATA = {
       lat: -8.892,
       lng: -35.742,
       precision: "Povoado / Distrito (coordenada exata)",
-      peopleIds: ["manoel-augusto", "alexandrina", "joaquim-leocadio", "josefa-leocadio", "joao-caetano", "dulcelene"],
-      summary: "Coração das duas linhagens: batismos na Capela de Sertãozinho (1898–1917), casamento de 1905, casamento de Manoel e Alexandrina (1934), óbito de João Caetano (1983) e óbitos das crianças Maria (1944), Regina (1951) e Dulcelene (1951, Sítio São Pedro)."
+      peopleIds: ["manoel-augusto", "alexandrina", "joaquim-leocadio", "josefa-leocadio", "joao-caetano", "dulcelene", "irene-muniz"],
+      summary: "Coração das duas linhagens: batismos na Capela de Sertãozinho (1898–1917), casamento de 1905, casamento de Manoel e Alexandrina (1934), óbito de João Caetano (1983) e óbitos de Maria (1944), Regina (1951), Dulcelene (1951) e Irene Muniz (1992)."
     },
     {
       id: "maraial",
@@ -806,13 +834,15 @@ window.FAMILY_DATA = {
   timeline: [
     { year: "c. 1850–1877", title: "Raízes do século XIX", text: "Vivem José Calorindo e Honória de Souza (pais de Francisca, nasc. c.1877) e Pedro Flôr da Silva e Maria Francisca da Conceição (pista em Mamanguape–PB em 1893)." },
     { year: "1897–1922", title: "Os dois núcleos de Joaquim Leocádio", text: "Com Felismina Maria da Conceição nascem Francisca Felisbina, Rozenda, José Leocádio, Quitéria e Francisco. Depois, com Josefa Maria da Conceição, nascem João (1910), Alexandrina (~1910–1912), Genuína (1917) e Adalgisa (1918)." },
+    { year: "1902–1913", title: "Primeiras pistas de 'Caetano Muniz' e 'Calorinda'", text: "Palmares registra Jozé Caetano Muniz (1902); na Capela de Sertãozinho (1905) casam-se José Ferreira dos Santos (filho de Manoel e Calorinda M. da Conceição) e Pedro Muniz (filho de Caetano Muniz de Souza); em Batateira (1907), Calorinda aparece como madrinha." },
     { year: "1903–1922", title: "Os sete filhos no Engenho Buenos Ayres", text: "Francisca Maria do Espírito Santo cria Maria Francisca (bat. 1903), Manoel (~1904), José (~1908), Joana (~1912), João (~1914), Antonio (~1917) e Levino (~1922)." },
-    { year: "25/08/1907", title: "Nascimento de João Caetano Muniz", text: "Nasce no Engenho Batateira (Maraial–PE), filho de Maria Josefa da Conceição." },
+    { year: "25/08/1907", title: "Nascimento de João Caetano Muniz", text: "Nasce no Engenho Batateira (Maraial–PE), filho de Maria Josefa da Conceição; em Catende surgem possíveis irmãos Amélia (1912) e Francisco (1918)." },
+    { year: "1920", title: "Recenseamento Federal em Água Preta e Paraíba", text: "O Censo de 1920 registra o Engenho Buenos Ayres sob Manoel Marques (#169) e o proprietário '#70 Leocadio Gonçalves da Silva' em Água Preta, sem nenhum proprietário 'Calorindo' ou 'Flor da Silva'." },
     { year: "18/06/1932", title: "Óbito de Francisca Maria do Espírito Santo", text: "Falece solteira aos 55 anos no Engenho Buenos Ayres, deixando Honória de Souza viva e os 7 filhos." },
     { year: "02/04/1934", title: "Casamento de Manoel e Alexandrina", text: "Casam-se em Sertãozinho de Baixo (3º Distrito de Água Preta), moradores no Sítio Mumbuca." },
-    { year: "1935–1951", title: "Infância dos filhos em Sertãozinho e Maraial", text: "Nascem Josefa Maria Ferreira (1935), Maria (~1939–1944), Regina (~1945–1951) e Cícero Augusto Ferreira; em 1951 falece a prima Dulcelene (3 anos, filha de Levino)." },
-    { year: "1962", title: "Nascimento em Maraial, registro em Palmares", text: "Nasce Maria do Socorro Muniz Ferreira, com registro no 2º Distrito de Palmares citando Cícero, Maria do Carmo Muniz e a avó Josefa Maria da Conceição." },
-    { year: "1972–1986", title: "Registros tardios e óbitos em Maraial e Palmares", text: "João Caetano faz registro tardio (1972) e falece em Sertãozinho (1983). Em Palmares falecem José Leocádio (1977), Manoel (1980) e Alexandrina (1986)." },
+    { year: "1935–1951", title: "Filhos em Sertãozinho, Laranjeiras e Maraial", text: "Nascem Josefa Maria Ferreira (1935), Maria (~1939–1944), Irene Muniz (1944–1992, filha de João Caetano), Regina (~1945–1951) e Cícero Augusto Ferreira; em 1951 falece a prima Dulcelene." },
+    { year: "1962", title: "Nascimento em Maraial, registro em Palmares", text: "Nasce Maria do Socorro Muniz Ferreira (onde os sobrenomes Muniz e Ferreira se unem), com registro no 2º Distrito de Palmares." },
+    { year: "1972–1992", title: "Registros tardios e óbitos em Maraial e Palmares", text: "João Caetano faz registro tardio (1972), declara Antonio Caetano Muniz (1976) e falece (1983); Irene Muniz falece em Sertãozinho (1992). Em Palmares falecem José Leocádio (1977), Manoel (1980) e Alexandrina (1986)." },
     { year: "2013–2017", title: "Últimos registros em Palmares", text: "Falecem em Palmares Josefa Maria Ferreira (2013) e Cícero Augusto Ferreira (09/03/2017)." }
   ],
 
@@ -820,8 +850,8 @@ window.FAMILY_DATA = {
     {
       title: "Onde foi pesquisado",
       items: [
-        "Acervo do FamilySearch — Registro Civil e Igreja Católica de Pernambuco (1762–2023) e Paraíba (1879–2021).",
-        "Catálogos de Água Preta (olib:1482901 / olib:2739433), Maraial e Sertãozinho (olib:1482912 / koha:501500 / olib:2739432), Palmares (olib:1482910 / koha:471634 / olib:2739429), Belém de Maria e Areia/Mamanguape–PB.",
+        "FamilySearch — Registro Civil e Igreja Católica de Pernambuco (1762–2023) e Paraíba (1731–2021), incluindo Água Preta, Maraial/Sertãozinho, Palmares, Catende, Belém de Maria, Mamanguape e Areia.",
+        "Fontes externas abertas — Recenseamento Federal de 1920 (Internet Archive: volumes PE 444 págs. e PB 332 págs.), árvores públicas indexadas (Geni, WikiTree, Geneanet), Hemeroteca Digital (consulta PE) e Biblioteca Britânica (EAP627/EAP853 Paraíba).",
         "Documentos familiares guardados em casa (RGs e certidão de nascimento)."
       ]
     },
@@ -829,16 +859,16 @@ window.FAMILY_DATA = {
       title: "Com que ferramentas",
       items: [
         "Metodologia aberta do projeto jotage0410/genealogia-brasil (regras de prova, leitura paleográfica, toponímia e diário de buscas).",
-        "Pesquisa guiada no Antigravity com leitura página a página no FamilySearch (sem coleta em massa), cruzando índices, Texto Completo e imagens originais.",
+        "Pesquisa guiada no Antigravity com leitura visual imagem a imagem no FamilySearch (corrigindo OCR e descartando homônimos).",
         "Site mobile-first em estilo Liquid Glass com HTML5, CSS3, JavaScript e Leaflet + OpenStreetMap."
       ]
     },
     {
-      title: "Cuidados e pistas em espera",
+      title: "Cuidados, correções e pistas em aberto",
       items: [
-        "Leitura direta na imagem corrigiu erros de OCR: 'José Calerendo' → 'José Calorindo' e 'João Caciano Muniz' → 'João Caetano Muniz'.",
+        "Leitura direta na imagem corrigiu erros de OCR: 'José Calerendo' → 'José Calorindo', 'João Caciano Muniz' → 'João Caetano Muniz' e 'João Caetano Munez' (Palmares 1902) → 'Jozé Caetano Muniz'.",
         "Por prudência, irmãos nascidos após 1911 sem óbito localizado permanecem marcados como vivos na árvore online.",
-        "Pistas em aberto: Irene Muniz (1944–1992, Sertãozinho), possível vínculo com Amaro Flôr da Silva (PB, 1910) e livros do séc. XIX anteriores a José Calorindo."
+        "Pistas em aberto: batismos pré-1905 de Augusto Ferreira dos Santos e José Calorindo, vínculo direto de Amaro Flôr da Silva (PB, 1910), e livros de nascimentos de Maraial (1943–1947, bloqueio temporário no visualizador)."
       ]
     }
   ],
@@ -846,18 +876,23 @@ window.FAMILY_DATA = {
   primarySources: [
     { year: "1893 (pista)", doc: "Batismo em Mamanguape (padrinhos Pedro Flôr e Maria Francisca)", people: "Pedro Flôr da Silva e Maria Francisca", place: "Mamanguape–PB", ref: "DGS 004815871, img. 21", url: "https://www.familysearch.org/ark:/61903/3:1:33S7-9P96-JB3?view=fullText&lang=pt" },
     { year: "1897–1905", doc: "Óbito de Francisca Felisbina e batismos de Rozenda e Quitéria", people: "Joaquim Leocádio da Silva e Felismina Maria da Conceição", place: "Eng. Laranjeiras / Sertãozinho", ref: "DGS 004144853 / 004453252 / 004453143", url: "https://www.familysearch.org/ark:/61903/3:1:S3HY-6967-7JN?view=fullText&lang=pt" },
+    { year: "1902 (pista)", doc: "Batismo em Palmares (correção OCR 'Jozé Caetano Muniz')", people: "Jozé Caetano Muniz e Josepha M. da Conceição (pais de Manoel)", place: "Matriz de Palmares–PE", ref: "DGS 004452974, img. 27, Termo 455", url: "https://www.familysearch.org/ark:/61903/3:1:S3HY-6MC7-C6R?view=index&personArk=%2Fark%3A%2F61903%2F1%3A1%3A6XMT-51V5&action=view&lang=pt" },
     { year: "1903", doc: "Batismo de Maria Francisca Ferreira (irmã de Manoel)", people: "Francisca Maria do Espírito Santo (mãe)", place: "Capela de Sertãozinho (Água Preta)", ref: "DGS 004453275, img. 44", url: "https://www.familysearch.org/ark:/61903/3:1:S3HY-D1ZQ-D7N?view=fullText&keywords=Augusto%2CFrancisca&lang=pt" },
-    { year: "1905 (pista)", doc: "Casamentos na Capela de Sertãozinho", people: "José Ferreira dos Santos + Calorinda / Pedro Muniz + Caetano Muniz", place: "Capela de Sertãozinho (Água Preta)", ref: "DGS 004453408, img. 63", url: "https://www.familysearch.org/ark:/61903/3:1:S3HT-DWT7-YYK?view=fullText&lang=pt" },
+    { year: "1905 (pista)", doc: "Casamentos na Capela de Sertãozinho", people: "José Ferreira dos Santos (filho de Manoel + Calorinda) e Pedro Muniz (filho de Caetano Muniz)", place: "Capela de Sertãozinho (Água Preta)", ref: "DGS 004453408, img. 63", url: "https://www.familysearch.org/ark:/61903/3:1:S3HT-DWT7-YYK?view=fullText&lang=pt" },
+    { year: "1907 (pista)", doc: "Batismos no Oratório do Engenho Batateira", people: "Calorinda Maria da Conceição (madrinha); ausência de João Caetano", place: "Engenho Batateira (Água Preta–PE)", ref: "DGS 004453282, img. 27", url: "https://www.familysearch.org/ark:/61903/3:1:S3HY-DBB7-GLK?view=fullText&lang=pt" },
     { year: "1910–1917", doc: "Batismos de João e Genuína", people: "Joaquim Leocádio da Silva e Josefa Maria da Conceição", place: "Capela de Sertãozinho (Água Preta)", ref: "DGS 004453290 / 004453300", url: "https://www.familysearch.org/ark:/61903/3:1:S3HT-DT47-K9L?view=fullText&lang=pt" },
+    { year: "1920", doc: "Recenseamento do Brasil (proprietários rurais PE e PB)", people: "Engenho Buenos Ayres (#169 Manoel Marques) e #70 Leocadio Gonçalves da Silva", place: "Água Preta–PE e Paraíba", ref: "Internet Archive (PE 444p / PB 332p)", url: "https://archive.org/details/recenseamento1920pe" },
     { year: "1922 / 1939", doc: "Casamentos de Francisco Leocádio e Adalgisa Josepha", people: "Filhos de Joaquim Leocádio com Felismina e Josefa", place: "Sertãozinho de Baixo", ref: "DGS 004453410 img. 63 / 004145628 img. 122", url: "https://www.familysearch.org/ark:/61903/3:1:S3HY-DYCS-S7C?view=fullText&lang=pt" },
     { year: "1932", doc: "Óbito de Francisca Maria do Espírito Santo", people: "Francisca, Manoel (decl.), José Calorindo, Honória e 7 filhos", place: "Eng. Buenos Ayres, Sertãozinho", ref: "DGS 004145628, img. 40, Termo 73", url: "https://www.familysearch.org/ark:/61903/3:1:S3HY-DYC9-XMH?view=fullText&keywords=Augusto+Ferreira%2CFrancisca&lang=pt" },
     { year: "1934", doc: "Casamento de Manoel e Alexandrina", people: "Manoel Augusto Ferreira, Alexandrina e os 4 pais", place: "Sertãozinho de Baixo (Água Preta)", ref: "DGS 004145628, imgs. 56–57, Termo 167", url: "https://www.familysearch.org/ark:/61903/3:1:S3HY-DYC9-HJL?view=index&personArk=%2Fark%3A%2F61903%2F1%3A1%3AX9TT-MBHK&action=view&cc=2016195&lang=pt" },
     { year: "1944 / 1951", doc: "Óbitos infantis de Maria, Regina e Dulcelene", people: "Filhas de Manoel e de Levino Augusto Ferreira", place: "Eng. Laranjeiras e Sítio São Pedro", ref: "DGS 004145628, imgs. 7, 222 e Termo 1101", url: "https://www.familysearch.org/ark:/61903/1:1:65PG-5Q9J?lang=pt" },
     { year: "1972", doc: "Registro Tardio de Nascimento de João Caetano Muniz", people: "João Caetano, Maria Josefa, Pedro Flôr e Maria Francisca", place: "Eng. Batateira / Maraial–PE", ref: "DGS 103192263, img. 277, Termo 16.563", url: "https://www.familysearch.org/ark:/61903/3:1:3Q9M-CSN9-R97S-J?view=fullText&keywords=Jo%C3%A3o+Caetano+Muniz&lang=pt" },
+    { year: "1976", doc: "Óbito de Antonio Caetano Muniz", people: "Antonio Caetano Muniz (filho natural) e João Caetano Muniz (decl.)", place: "Sítio Novo, Maraial–PE", ref: "DGS 004145629, img. 148, Termo 74", url: "https://www.familysearch.org/ark:/61903/3:1:S3HY-6X1F-TW?view=fullText&lang=pt" },
     { year: "1977", doc: "Óbito de José Leocádio da Silva", people: "José Leocádio, Felismina e José Augusto Ferreira (decl.)", place: "Palmares–PE", ref: "DGS 004145655, img. 1311, Termo 1482", url: "https://www.familysearch.org/ark:/61903/3:1:S3HT-6LJ9-2DJ?view=fullText&lang=pt" },
     { year: "1980", doc: "Óbito de Manoel Augusto Ferreira", people: "Manoel, José Augusto Ferreira (decl.) e pais", place: "Palmares–PE", ref: "DGS 004145655, img. 2275, Termo 4607", url: "https://www.familysearch.org/ark:/61903/3:1:S3HT-6LJ9-66W?view=fullText&keywords=Manoel+Augusto+Ferreira&lang=pt" },
     { year: "1983", doc: "Óbito de João Caetano Muniz", people: "João Caetano Muniz e Maria Josefa da Conceição", place: "Sítio Elisbão, Sertãozinho (Maraial)", ref: "DGS 103193984, img. 390, Termo 426/526", url: "https://www.familysearch.org/ark:/61903/1:1:65V8-Y9CC?lang=pt" },
     { year: "1986", doc: "Óbito de Alexandrina Maria Ferreira", people: "Alexandrina, Cícero Augusto Ferreira (decl.) e pais", place: "Palmares–PE", ref: "DGS 004145656, img. 176, Termo 10140", url: "https://www.familysearch.org/ark:/61903/3:1:S3HY-D17Q-S5Y?view=fullText&keywords=C%C3%ADcero+Augusto+Ferreira&lang=pt" },
+    { year: "1992", doc: "Óbito de Irene Muniz", people: "Irene Muniz, João Caetano Muniz, Josefa da Conceição e Manoel Caetano Muniz (decl.)", place: "Sertãozinho de Cima (Maraial–PE)", ref: "DGS 004145629, img. 322, Termo 661", url: "https://www.familysearch.org/ark:/61903/3:1:S3HY-6XBW-BV4?view=fullText&lang=pt" },
     { year: "2013", doc: "Óbito de Josefa Maria Ferreira", people: "Josefa Maria Ferreira, Manoel e Alexandrina", place: "Palmares–PE", ref: "Termo 29251, fl. 152", url: "https://www.familysearch.org/ark:/61903/1:1:65YD-HMVB?lang=pt" }
   ]
 };

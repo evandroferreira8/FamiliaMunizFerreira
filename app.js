@@ -91,6 +91,9 @@
     if (personId === "cicero") {
       return ["josefa-irma", "maria-irma", "regina-irma"].map(findPerson).filter(Boolean);
     }
+    if (personId === "maria-carmo") {
+      return ["irene-muniz"].map(findPerson).filter(Boolean);
+    }
     if (personId === "manoel-augusto") {
       return [
         "maria-francisca-ferreira",
@@ -158,6 +161,7 @@
     if (personId === "joaquim-leocadio") return `Ver 1ª união (Felismina) e ${count - 1} filhos`;
     if (personId === "francisca-espirito-santo") return `Ver ${count} outros filhos documentados`;
     if (personId === "levino-augusto") return `Ver esposa e filha (Dulcelene)`;
+    if (personId === "maria-carmo") return `Ver irmã confirmada (Irene Muniz)`;
     return `Ver ${count} irmãs deste ramo`;
   }
 
@@ -814,7 +818,7 @@
     storyGrid.innerHTML = data.stories
       .map(
         (s) => `
-      <article class="story-card">
+      <article class="story-card ${s.featured ? "story-card-featured" : ""}">
         <div class="story-icon" aria-hidden="true">${s.icon}</div>
         <h3>${escapeHtml(s.title)}</h3>
         <p>${escapeHtml(s.text)}</p>
